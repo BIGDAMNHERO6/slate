@@ -1,0 +1,31 @@
+# Build output
+build/
+dist/
+android/assets/fonts/
+
+# Signing keys: never commit these
+*.keystore
+*.jks
+
+# Third-party downloads (see third_party/README.md)
+third_party/android-34/
+third_party/adb-win/
+third_party/adb-linux/
+third_party/adb-mac/
+third_party/tabler-outline/
+
+# Test binaries and output
+tests/harness
+tests/curve_test
+tests/store_test
+tests/log_test
+tests/jt/out/
+tests/*.txt
+
+# Copied by pc/windows/build.sh
+pc/windows/app.ico
+pc/windows/tray.ico
+pc/windows/tray-light.ico
+
+# Stray compiler output
+a.out

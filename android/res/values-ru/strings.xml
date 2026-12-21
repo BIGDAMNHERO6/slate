@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="surf_status_a11y_charging" formatted="false">Подключено через {net}. Заряд батареи — {n}%, идёт зарядка.</string>
+    <string name="surf_btn_custom_unnamed_a11y" formatted="false">Кнопка быстрого действия {n}</string>
+    <string name="surf_status_usb" formatted="false">USB</string>
+    <string name="surf_status_wifi" formatted="false">Wi-Fi</string>
+    <string name="surf_status_reconnecting" formatted="false">Повторное подключение…</string>
+    <string name="surf_battery" formatted="false">{n}%</string>
+    <string name="surf_status_a11y" formatted="false">Подключено через {net}. Заряд батареи — {n}%.</string>
+    <string name="surf_monitor" formatted="false">Монитор {n} · {ratio}</string>
+    <string name="surf_btn_undo_a11y" formatted="false">Отменить</string>
+    <string name="surf_btn_redo_a11y" formatted="false">Повторить</string>
+    <string name="surf_btn_custom_a11y" formatted="false">{name}</string>
+    <string name="surf_btn_settings_a11y" formatted="false">Настройки</string>
+    <string name="surf_toast_touchmode" formatted="false">Перо не обнаружено. Включён сенсорный режим, чувствительность к нажатию недоступна.</string>
+    <string name="surf_toast_penfound" formatted="false">Перо обнаружено. Сенсорный ввод отключён.</string>
+    <string name="net_usb" formatted="false">USB</string>
+    <string name="net_wifi" formatted="false">Wi-Fi</string>
+    <string name="conn_guide_safety" formatted="false">Отладка по USB даёт подключённому компьютеру расширенный доступ к планшету. Разрешайте подключение только доверенным компьютерам.</string>
+    <string name="conn_title" formatted="false">Подключить к ПК</string>
+    <string name="conn_subtitle" formatted="false">Откройте приложение на ПК для автоматического подключения.</string>
+    <string name="conn_usb_section" formatted="false">USB-кабель</string>
+    <string name="conn_usb_none_title" formatted="false">Кабель не обнаружен</string>
+    <string name="conn_usb_none_body" formatted="false">Подключите планшет к ПК через USB-кабель. Wi-Fi не нужен.</string>
+    <string name="conn_usb_none_badge" formatted="false">Ожидание</string>
+    <string name="conn_usb_waitingpc_title" formatted="false">Кабель подключён</string>
+    <string name="conn_usb_waitingpc_body" formatted="false">Ожидание приложения на ПК…</string>
+    <string name="conn_usb_debugoff_title" formatted="false">Отладка по USB выключена</string>
+    <string name="conn_usb_debugoff_body" formatted="false">Включите отладку по USB для подключения по кабелю. Следуйте инструкциям справа.</string>
+    <string name="conn_usb_allow_title" formatted="false">Разрешить этому ПК доступ?</string>
+    <string name="conn_usb_allow_body" formatted="false">Нажмите «Разрешить» на планшете, чтобы продолжить.</string>
+    <string name="conn_wifi_section" formatted="false">В этой сети Wi-Fi</string>
+    <string name="conn_wifi_pc_windows" formatted="false">Windows · {ip}</string>
+    <string name="conn_wifi_pc_linux" formatted="false">Linux · {ip}</string>
+    <string name="conn_wifi_pc_paired" formatted="false">Сопряжено</string>
+    <string name="conn_wifi_btn_connect" formatted="false">Подключить</string>
+    <string name="conn_wifi_searching" formatted="false">Поиск ПК…</string>
+    <string name="conn_wifi_none" formatted="false">ПК не найдены.</string>
+    <string name="conn_wifi_off" formatted="false">Wi-Fi выключен. Вы по-прежнему можете подключиться через USB-кабель.</string>
+    <string name="conn_wifi_help" formatted="false">ПК не отображается? В Windows проверьте, разрешён ли доступ приложению для ПК в брандмауэре для частных сетей.</string>
+    <string name="conn_guide_title" formatted="false">Подключаетесь по USB впервые?</string>
+    <string name="conn_guide_subtitle" formatted="false">Первоначальная настройка USB выполняется один раз.</string>
+    <string name="conn_guide_step1" formatted="false">Откройте Settings › About tablet › Software information и нажмите Build number семь раз.</string>
+    <string name="conn_guide_step2" formatted="false">Вернитесь в Settings, откройте Developer options и включите USB debugging.</string>
+    <string name="conn_guide_step3" formatted="false">Подключите планшет к ПК и нажмите Allow в появившемся окне.</string>
+    <string name="conn_guide_step4" formatted="false">Убедитесь, что приложение на ПК запущено. Планшет должен подключиться автоматически.</string>
+    <string name="conn_guide_otherbrands" formatted="false">На других планшетах пункт Build number обычно находится в Settings › About tablet.</string>
+    <string name="pair_title" formatted="false">Сопряжение с {pc}</string>
+    <string name="pair_code" formatted="false">{code}</string>
+    <string name="pair_body" formatted="false">Убедитесь, что код совпадает с кодом на ПК, затем нажмите Confirm на ПК.</string>
+    <string name="pair_btn_cancel" formatted="false">Отмена</string>
+    <string name="pair_err_timeout" formatted="false">Время сопряжения истекло. Попробуйте снова.</string>
+    <string name="pair_err_declined" formatted="false">Сопряжение отклонено.</string>
+    <string name="pair_err_unreachable" formatted="false">Не удалось связаться с {pc}. Убедитесь, что приложение на ПК запущено и оба устройства подключены к одной сети Wi-Fi.</string>
+    <string name="conn_lost" formatted="false">Соединение потеряно. Повторное подключение…</string>
+    <string name="conn_failed" formatted="false">Не удалось подключиться повторно. Проверьте USB-кабель или Wi-Fi.</string>
+    <string name="conn_btn_retry" formatted="false">Повторить</string>
+    <string name="set_language_label" formatted="false">Язык</string>
+    <string name="set_language_system" formatted="false">Как в системе</string>
+    <string name="set_title" formatted="false">Настройки</string>
+    <string name="set_back_a11y" formatted="false">Вернуться к области рисования</string>
+    <string name="set_status_connected" formatted="false">Подключено к {pc} через {net}</string>
+    <string name="set_status_disconnected" formatted="false">Не подключено</string>
+    <string name="set_input_section" formatted="false">Ввод</string>
+    <string name="set_mode_label" formatted="false">Режим</string>
+    <string name="set_mode_auto" formatted="false">Автоматически</string>
+    <string name="set_mode_pen" formatted="false">Только перо</string>
+    <string name="set_mode_touch" formatted="false">Касание</string>
+    <string name="set_mode_auto_hint" formatted="false">Использует перо, когда оно доступно. Во время рисования пером касания игнорируются.</string>
+    <string name="set_mode_pen_hint" formatted="false">Принимается только ввод пером. Касания игнорируются.</string>
+    <string name="set_mode_touch_hint" formatted="false">Рисуйте одним пальцем. Чувствительность к нажатию недоступна.</string>
+    <string name="set_penbtn_samsung_tip" formatted="false">Если нажатие кнопки открывает Air command, отключите его в Settings › Advanced features › S Pen.</string>
+    <string name="set_gestures_section" formatted="false">Жесты</string>
+    <string name="set_gestures_label" formatted="false">Жесты двумя пальцами</string>
+    <string name="set_gestures_hint" formatted="false">Сводите пальцы для масштабирования, поворачивайте для вращения и перетаскивайте для перемещения. Отключаются при работе пером.</string>
+    <string name="set_rings_label" formatted="false">Показывать круги под пальцами</string>
+    <string name="set_rings_hint" formatted="false">Слабое свечение под пальцами во время жестов.</string>
+    <string name="set_screen_section" formatted="false">Экран</string>
+    <string name="set_bright_label" formatted="false">Яркость при рисовании</string>
+    <string name="set_bright_value" formatted="false">{n}%</string>
+    <string name="set_bright_hint" formatted="false">Сохраняет выбранную яркость и не позволяет экрану блокироваться во время рисования.</string>
+    <string name="set_buttons_section" formatted="false">Кнопки</string>
+    <string name="set_buttons_position" formatted="false">Положение</string>
+    <string name="set_buttons_top" formatted="false">Сверху</string>
+    <string name="set_buttons_left" formatted="false">Слева</string>
+    <string name="set_buttons_right" formatted="false">Справа</string>
+    <string name="set_slot_undo" formatted="false">Отменить</string>
+    <string name="set_slot_redo" formatted="false">Повторить</string>
+    <string name="set_slot_empty" formatted="false">Пустая ячейка</string>
+    <string name="set_slot_setshortcut" formatted="false">Назначить сочетание</string>
+    <string name="set_slot_toggle_a11y" formatted="false">Показать кнопку {n}</string>
+    <string name="set_footer_about" formatted="false">Slate {version} · made by Sam · GPL-3.0</string>
+    <string name="set_footer_hand" formatted="false">Нижний край свободен, чтобы можно было положить руку</string>
+    <string name="set_paired_label" formatted="false">Сопряжённые ПК</string>
+    <string name="set_paired_forget" formatted="false">Забыть этот ПК</string>
+    <string name="set_paired_forget_confirm" formatted="false">Забыть {pc}? Для подключения по Wi-Fi потребуется повторное сопряжение.</string>
+    <string name="set_paired_forget_yes" formatted="false">Забыть</string>
+    <string name="set_paired_forget_no" formatted="false">Отмена</string>
+    <string name="sc_icon_label" formatted="false">Значок</string>
+    <string name="sc_icon_help" formatted="false">Отображается на кнопке.</string>
+    <string name="sc_icon_choose_a11y" formatted="false">Выбрать значок: {icon}</string>
+    <string name="sc_name_label" formatted="false">Название (необязательно)</string>
+    <string name="sc_name_hint" formatted="false">Например, «Пипетка»</string>
+    <string name="sc_name_help" formatted="false">Озвучивается программой чтения с экрана. На кнопке не отображается.</string>
+    <string name="key_ctrl" formatted="false">Ctrl</string>
+    <string name="key_shift" formatted="false">Shift</string>
+    <string name="key_alt" formatted="false">Alt</string>
+    <string name="sc_title" formatted="false">Назначить сочетание</string>
+    <string name="sc_keys_label" formatted="false">Клавиши</string>
+    <string name="sc_keys_mod_ctrl" formatted="false">Ctrl</string>
+    <string name="sc_keys_mod_shift" formatted="false">Shift</string>
+    <string name="sc_keys_mod_alt" formatted="false">Alt</string>
+    <string name="sc_keys_key" formatted="false">Клавиша</string>
+    <string name="sc_keys_key_hint" formatted="false">например, B</string>
+    <string name="sc_preview" formatted="false">Сочетание: {keys}</string>
+    <string name="sc_btn_save" formatted="false">Сохранить</string>
+    <string name="sc_btn_clear" formatted="false">Очистить ячейку</string>
+    <string name="sc_btn_cancel" formatted="false">Отмена</string>
+    <string name="win_status_connected_detail_charging" formatted="false">{device} · {net} · {ms} ms · Заряд {n}%, идёт зарядка</string>
+    <string name="tray_menu_monitor_item_main" formatted="false">Монитор {n} (основной) · {w} × {h}</string>
+    <string name="win_monitor_line_main" formatted="false">Монитор {n} · {w} × {h} · основной дисплей</string>
+    <string name="test_delay_value" formatted="false">{ms} ms · {net}</string>
+    <string name="win_language_label" formatted="false">Язык</string>
+    <string name="win_language_system" formatted="false">Как в системе</string>
+    <string name="tray_tip_connected" formatted="false">Slate: подключено ({net})</string>
+    <string name="tray_tip_waiting" formatted="false">Slate: ожидание планшета</string>
+    <string name="tray_tip_reconnecting" formatted="false">Slate: переподключение…</string>
+    <string name="tray_menu_open" formatted="false">Открыть</string>
+    <string name="tray_menu_monitor" formatted="false">Перо рисует на</string>
+    <string name="tray_menu_monitor_item" formatted="false">Монитор {n} · {w} × {h}</string>
+    <string name="tray_menu_startup" formatted="false">Запускать с Windows</string>
+    <string name="tray_menu_quit" formatted="false">Выход</string>
+    <string name="tray_firstclose" formatted="false">Приложение продолжает работать в области уведомлений. Нажмите правой кнопкой на значок, чтобы выйти.</string>
+    <string name="win_title" formatted="false">Slate</string>
+    <string name="win_min_a11y" formatted="false">Свернуть в область уведомлений</string>
+    <string name="win_close_a11y" formatted="false">Закрыть окно (приложение останется в области уведомлений)</string>
+    <string name="win_status_connected" formatted="false">Подключено</string>
+    <string name="win_status_connected_detail" formatted="false">{device} · {net} · {ms} ms · Заряд {n}%</string>
+    <string name="win_status_waiting" formatted="false">Ожидание планшета</string>
+    <string name="win_status_waiting_detail" formatted="false">Откройте приложение на планшете и подключитесь по USB или Wi-Fi.</string>
+    <string name="win_status_reconnecting" formatted="false">Повторное подключение…</string>
+    <string name="win_monitor_section" formatted="false">Перо рисует на</string>
+    <string name="win_monitor_main" formatted="false">Основной</string>
+    <string name="win_monitor_line" formatted="false">Монитор {n} · {w} × {h}</string>
+    <string name="win_monitor_tile_a11y" formatted="false">Монитор {n}, {w} × {h}</string>
+    <string name="win_toggle_startup" formatted="false">Запускать с Windows</string>
+    <string name="win_toggle_wifi" formatted="false">Разрешить подключения по Wi-Fi</string>
+    <string name="win_toggle_usb" formatted="false">Разрешить подключения по USB</string>
+    <string name="win_btn_paired" formatted="false">Сопряжённые планшеты</string>
+    <string name="win_footer_version" formatted="false">v{version} · made by Sam · GPL-3.0</string>
+    <string name="win_footer_tray" formatted="false">Продолжает работать в области уведомлений после закрытия</string>
+    <string name="pcpair_title" formatted="false">Сопрячь с {device}?</string>
+    <string name="pcpair_body" formatted="false">Убедитесь, что этот код совпадает с кодом на планшете.</string>
+    <string name="pcpair_code" formatted="false">{code}</string>
+    <string name="pcpair_btn_confirm" formatted="false">Подтвердить</string>
+    <string name="pcpair_btn_decline" formatted="false">Отклонить</string>
+    <string name="paired_title" formatted="false">Сопряжённые планшеты</string>
+    <string name="paired_row_detail" formatted="false">Сопряжено {date}</string>
+    <string name="paired_btn_remove" formatted="false">Удалить</string>
+    <string name="paired_empty" formatted="false">Сопряжённых планшетов нет.</string>
+    <string name="test_pressure" formatted="false">Нажим</string>
+    <string name="test_hover" formatted="false">Наведение</string>
+    <string name="test_hover_in" formatted="false">В зоне действия</string>
+    <string name="test_hover_out" formatted="false">Вне зоны действия</string>
+    <string name="test_hover_touching" formatted="false">Касается</string>
+    <string name="test_tilt" formatted="false">Наклон</string>
+    <string name="test_tilt_none" formatted="false">Нет данных</string>
+    <string name="test_button" formatted="false">Боковая кнопка</string>
+    <string name="test_button_pressed" formatted="false">Нажата</string>
+    <string name="test_button_notpressed" formatted="false">Не нажата</string>
+    <string name="test_position" formatted="false">Положение</string>
+    <string name="test_touch" formatted="false">Жест</string>
+    <string name="test_touch_active" formatted="false">{n, plural, one {# палец} few {# пальца} many {# пальцев} other {# пальца}}</string>
+    <string name="test_touch_none" formatted="false">Нет</string>
+    <string name="test_touch_blocked" formatted="false">Игнорируется (перо используется)</string>
+    <string name="test_delay" formatted="false">Сетевая задержка</string>
+    <string name="notif_battery_title" formatted="false">Заряд планшета {n}%</string>
+    <string name="notif_battery_body" formatted="false">Подключите {device} к зарядному устройству. Во время рисования он также может заряжаться через USB.</string>
+    <string name="err_oldwindows" formatted="false">Для ввода пером Slate требуется Windows 10 (October 2018 Update) или новее.</string>
+    <string name="err_adbmissing" formatted="false">Отсутствует файл, необходимый для подключения по USB. Переустановите Slate.</string>
+    <string name="err_port" formatted="false">Порт {port} занят другим приложением. Закройте его или перезагрузите ПК.</string>
+    <string name="err_usbdriver" formatted="false">Windows не может обмениваться данными с планшетом по USB. Установите USB-драйвер производителя и повторите попытку.</string>
+    <string name="linux_title" formatted="false">Slate (бета)</string>
+    <string name="linux_toggle_startup" formatted="false">Запускать при входе</string>
+    <string name="linux_err_uinput" formatted="false">Для создания виртуального пера нужны разрешения. Запустите прилагаемый скрипт настройки, затем выйдите из системы и войдите снова.</string>
+    <string name="linux_monitor_note" formatted="false">На некоторых рабочих столах Linux ввод пером может охватывать все мониторы независимо от выбора.</string>
+    <string name="linux_beta_note" formatted="false">Поддержка Linux находится в бета-версии. О проблемах можно сообщить на странице проекта.</string>
+    <string name="icon_undo" formatted="false">Отменить</string>
+    <string name="icon_redo" formatted="false">Повторить</string>
+    <string name="icon_brush" formatted="false">Кисть</string>
+    <string name="icon_pencil" formatted="false">Карандаш</string>
+    <string name="icon_eraser" formatted="false">Ластик</string>
+    <string name="icon_eyedropper" formatted="false">Пипетка</string>
+    <string name="icon_bucket" formatted="false">Заливка</string>
+    <string name="icon_hand" formatted="false">Перемещение холста</string>
+    <string name="icon_zoomin" formatted="false">Увеличить</string>
+    <string name="icon_zoomout" formatted="false">Уменьшить</string>
+    <string name="icon_rotate" formatted="false">Повернуть</string>
+    <string name="icon_flip" formatted="false">Отразить</string>
+    <string name="icon_layers" formatted="false">Слои</string>
+    <string name="icon_select" formatted="false">Выделить</string>
+    <string name="icon_lasso" formatted="false">Лассо</string>
+    <string name="icon_move" formatted="false">Переместить</string>
+    <string name="icon_transform" formatted="false">Трансформировать</string>
+    <string name="icon_save" formatted="false">Сохранить</string>
+    <string name="icon_sizeup" formatted="false">Увеличить кисть</string>
+    <string name="icon_sizedown" formatted="false">Уменьшить кисть</string>
+    <string name="icon_swap" formatted="false">Поменять цвета местами</string>
+    <string name="icon_play" formatted="false">Воспроизвести</string>
+    <string name="icon_star" formatted="false">Звезда</string>
+    <string name="pset_title" formatted="false">Настройки пера</string>
+    <string name="pset_global_title" formatted="false">Общие настройки</string>
+    <string name="pset_global_sub" formatted="false">Для приложений без собственных настроек</string>
+    <string name="pset_app_sub" formatted="false">Применяются автоматически, когда активно приложение {app}</string>
+    <string name="pset_global_tile_a11y" formatted="false">Общие настройки</string>
+    <string name="pset_tab_pressure" formatted="false">Нажим пера</string>
+    <string name="pset_tab_buttons" formatted="false">Кнопки</string>
+    <string name="pset_reset" formatted="false">Сбросить</string>
+    <string name="pset_add" formatted="false">Добавить приложение</string>
+    <string name="pset_add_body" formatted="false">Сначала настройки копируются из общих.</string>
+    <string name="pset_add_cancel" formatted="false">Отмена</string>
+    <string name="pset_remove" formatted="false">Удалить приложение</string>
+    <string name="pset_remove_confirm" formatted="false">Удалить {app}? Оно снова будет использовать общие настройки.</string>
+    <string name="pset_remove_yes" formatted="false">Удалить</string>
+    <string name="pset_remove_no" formatted="false">Отмена</string>
+    <string name="pset_axis_high" formatted="false">Высокий</string>
+    <string name="pset_axis_output" formatted="false">Выход</string>
+    <string name="pset_axis_low" formatted="false">Низкий</string>
+    <string name="pset_min" formatted="false">Мин.</string>
+    <string name="pset_max" formatted="false">Макс.</string>
+    <string name="pset_curve_a11y" formatted="false">Кривая нажима. Перетащите три точки, чтобы изменить её.</string>
+    <string name="pset_feel_soft" formatted="false">Лёгкий</string>
+    <string name="pset_feel_pressure" formatted="false">Нажим</string>
+    <string name="pset_feel_heavy" formatted="false">Сильный</string>
+    <string name="pset_feel_a11y" formatted="false">Ощущение нажима: от лёгкого до сильного</string>
+    <string name="pset_feel_label_soft" formatted="false">Лёгкий нажим</string>
+    <string name="pset_feel_label_medium" formatted="false">Средний нажим</string>
+    <string name="pset_feel_label_heavy" formatted="false">Сильный нажим</string>
+    <string name="pset_preview" formatted="false">Предпросмотр</string>
+    <string name="pset_pressure" formatted="false">Нажим {n}%</string>
+    <string name="pset_clear_a11y" formatted="false">Очистить предпросмотр</string>
+    <string name="pset_penbtn_section" formatted="false">Кнопка пера</string>
+    <string name="pset_penbtn_right" formatted="false">Правая кнопка мыши</string>
+    <string name="pset_penbtn_eraser" formatted="false">Ластик (удерживать)</string>
+    <string name="pset_penbtn_shortcut" formatted="false">Сочетание клавиш</string>
+    <string name="pset_penbtn_off" formatted="false">Выключено</string>
+    <string name="pset_penbtn_hold" formatted="false">Удерживайте, чтобы отправить {keys}</string>
+    <string name="pset_penbtn_set" formatted="false">Изменить сочетание</string>
+    <string name="pset_buttons_section" formatted="false">Кнопки планшета</string>
+    <string name="pset_buttons_note" formatted="false">Расположение настраивается на планшете</string>
+    <string name="pset_using" formatted="false">Используется: {profile}</string>
+    <string name="win_btn_pensettings" formatted="false">Настройки пера</string>
+    <string name="win_btn_log" formatted="false">Журнал</string>
+    <string name="win_btn_about" formatted="false">О программе</string>
+    <string name="tray_menu_pensettings" formatted="false">Настройки пера</string>
+    <string name="win_status_background" formatted="false">Подключено · приложение планшета в фоне</string>
+    <string name="win_status_nodata" formatted="false">Данные пера перестали поступать. Переподключение…</string>
+    <string name="win_address" formatted="false">Адрес этого ПК: {ip}</string>
+    <string name="win_address_a11y" formatted="false">Скопировать адрес</string>
+    <string name="log_title" formatted="false">Журнал</string>
+    <string name="log_copy" formatted="false">Копировать</string>
+    <string name="log_copied" formatted="false">Скопировано</string>
+    <string name="log_save" formatted="false">Сохранить…</string>
+    <string name="log_clear" formatted="false">Очистить</string>
+    <string name="log_empty" formatted="false">Записей пока нет.</string>
+    <string name="log_source_pc" formatted="false">ПК</string>
+    <string name="log_source_tablet" formatted="false">Планшет</string>
+    <string name="about_title" formatted="false">О Slate</string>
+    <string name="about_version" formatted="false">Версия {version}</string>
+    <string name="about_license" formatted="false">Бесплатная программа с открытым исходным кодом под GPL-3.0</string>
+    <string name="about_credits" formatted="false">Благодарности</string>
+    <string name="about_credit_fonts" formatted="false">Шрифты Roboto и Noto Sans — SIL Open Font License 1.1</string>
+    <string name="about_credit_icons" formatted="false">Tabler Icons — MIT License</string>
+    <string name="about_credit_adb" formatted="false">Android Debug Bridge (adb) — Apache License 2.0</string>
+    <string name="about_credit_appicons" formatted="false">Значки приложений в настройках пера принадлежат их создателям и берутся из программ, установленных на вашем ПК.</string>
+    <string name="about_licenses" formatted="false">Посмотреть лицензии</string>
+    <string name="about_update_check" formatted="false">Проверить обновления</string>
+    <string name="about_update_soon" formatted="false">Будет доступно после выпуска</string>
+    <string name="about_update_checking" formatted="false">Проверка…</string>
+    <string name="about_update_latest" formatted="false">Установлена последняя версия.</string>
+    <string name="about_update_available" formatted="false">Доступна версия {version}.</string>
+    <string name="about_update_download" formatted="false">Скачать</string>
+    <string name="about_update_failed" formatted="false">Не удалось проверить обновления. Повторите попытку позже.</string>
+    <string name="about_update_auto" formatted="false">Проверять автоматически раз в неделю</string>
+    <string name="set_idle_label" formatted="false">Затемнять при бездействии</string>
+    <string name="set_idle_minutes" formatted="false">{n, plural, one {# мин} few {# мин} many {# мин} other {# мин}}</string>
+    <string name="set_idle_never" formatted="false">Никогда</string>
+    <string name="set_idle_hint" formatted="false">Экран тускнеет, если вы какое-то время не пользуетесь планшетом. Коснитесь его, чтобы включить. Соединение сохранится.</string>
+    <string name="set_rotate_label" formatted="false">Повернуть на 180°</string>
+    <string name="set_rotate_hint" formatted="false">Поверните экран, если удобнее держать планшет другой стороной.</string>
+    <string name="set_about" formatted="false">О программе</string>
+    <string name="set_log" formatted="false">Журнал</string>
+    <string name="set_buttons_pcnote" formatted="false">Сочетания для этих кнопок настраиваются отдельно для каждого приложения на ПК: Настройки пера › Кнопки.</string>
+    <string name="bg_title" formatted="false">Работать в фоновом режиме</string>
+    <string name="bg_body" formatted="false">Чтобы оставаться на связи при свёрнутом приложении или заблокированном экране, разрешите приложению неограниченный расход батареи.</string>
+    <string name="bg_open" formatted="false">Открыть настройки батареи</string>
+    <string name="bg_later" formatted="false">Не сейчас</string>
+    <string name="notif_channel" formatted="false">Подключение</string>
+    <string name="notif_connected" formatted="false">Подключено к {pc} через {net}</string>
+    <string name="notif_waiting" formatted="false">Ожидание ПК</string>
+    <string name="notif_disconnect" formatted="false">Отключить</string>
+    <string name="conn_manual_link" formatted="false">Ввести адрес ПК</string>
+    <string name="conn_manual_title" formatted="false">Подключиться по адресу</string>
+    <string name="conn_manual_label" formatted="false">Адрес ПК</string>
+    <string name="conn_manual_hint" formatted="false">например, 192.168.1.24</string>
+    <string name="conn_manual_help" formatted="false">Он указан в окне приложения на ПК.</string>
+    <string name="conn_manual_connect" formatted="false">Подключить</string>
+    <string name="conn_manual_cancel" formatted="false">Отмена</string>
+    <string name="conn_wifi_hotspot" formatted="false">Нет Wi-Fi? Включите точку доступа на телефоне или ПК и подключите к ней оба устройства.</string>
+    <string name="pset_add_search" formatted="false">Поиск приложений</string>
+    <string name="pset_add_browse" formatted="false">Обзор…</string>
+    <string name="pset_add_nomatch" formatted="false">По вашему запросу приложения не найдены. Нажмите «Обзор», чтобы выбрать файл программы.</string>
+    <string name="pset_add_filetype" formatted="false">Программы</string>
+    <string name="about_tagline" formatted="false">Рисовать стало проще</string>
+    <string name="set_appearance_label" formatted="false">Оформление</string>
+    <string name="set_appearance_system" formatted="false">Как в системе</string>
+    <string name="set_appearance_light" formatted="false">Светлая</string>
+    <string name="set_appearance_dark" formatted="false">Тёмная</string>
+    <string name="set_appearance_hint" formatted="false">Режим «Как в системе» следует настройкам светлой или тёмной темы планшета. Область рисования всегда остаётся тёмной.</string>
+    <string name="pset_curve_hint" formatted="false">Нажмите на кривую, чтобы добавить точку. Перетащите точку за пределы графика, чтобы удалить её.</string>
+    <string name="pset_add_has" formatted="false">Есть настройки</string>
+    <string name="sc_keys_press" formatted="false">Нажмите клавиши…</string>
+    <string name="about_description" formatted="false">Большинство приложений превращают планшет во второй экран для рисования. Slate делает наоборот: превращает Android-планшет в графический планшет без экрана для компьютера.\n\nЗачем? Потому что часами сидеть, сгорбившись над экраном, — удовольствие сомнительное. А покупать отдельный графический планшет, когда под рукой уже есть вполне хороший планшет, кажется немного нелепым.\n\nТак и появился Slate. Бесплатный инструмент с открытым исходным кодом, который я сделал, чтобы решить собственную проблему. Подумал, вдруг и другим рисовать станет чуточку удобнее.</string>
+    <string name="mac_err_access" formatted="false">Slate нужно разрешение «Универсальный доступ», чтобы управлять пером. Нажмите «Открыть настройки», включите Slate, затем закройте и снова откройте Slate.</string>
+    <string name="mac_btn_access" formatted="false">Открыть настройки</string>
+    <string name="mac_beta_note" formatted="false">Поддержка Mac находится в бета-версии. О проблемах можно сообщить на странице проекта.</string>
+    <string name="mac_gestures_note" formatted="false">На Mac перетаскивание двумя пальцами прокручивает, а щипок масштабирует. Поворот жестом пока недоступен.</string>
+    <string name="web_btn" formatted="false">iPad (бета)</string>
+    <string name="web_title" formatted="false">Использовать iPad</string>
+    <string name="web_step1" formatted="false">Подключите iPad к той же сети Wi-Fi, что и этот ПК.</string>
+    <string name="web_step2" formatted="false">На iPad откройте этот адрес в Safari или Chrome:</string>
+    <string name="web_step3" formatted="false">Затем нажмите «Поделиться» › «На экран «Домой»», чтобы в следующий раз Slate открывался на весь экран.</string>
+    <string name="web_note" formatted="false">Версия для iPad находится в бета-версии. Она работает по Wi-Fi и поддерживает нажим и наклон Apple Pencil.</string>
+    <string name="web_wifioff" formatted="false">Подключения по Wi-Fi выключены. Чтобы использовать iPad, включите их в главном окне.</string>
+    <string name="web_noaddress" formatted="false">Этот ПК не подключён к сети.</string>
+    <string name="webpad_connecting" formatted="false">Подключение к ПК…</string>
+    <string name="webpad_connected" formatted="false">Подключено к {pc}</string>
+    <string name="webpad_wifioff" formatted="false">В приложении на ПК выключены подключения по Wi-Fi. Включите их и повторите попытку.</string>
+    <string name="webpad_busy" formatted="false">ПК сейчас сопрягается с другим планшетом. Повторите попытку чуть позже.</string>
+    <string name="webpad_install_title" formatted="false">Добавьте Slate на экран «Домой»</string>
+    <string name="webpad_install_body" formatted="false">Нажмите «Поделиться», затем «На экран «Домой»». Slate будет открываться на весь экран, без панелей браузера.</string>
+    <string name="webpad_install_later" formatted="false">Не сейчас</string>
+    <string name="webpad_tip_autolock" formatted="false">Чтобы экран не блокировался во время рисования, выберите «Никогда» для автоблокировки в «Настройки» › «Экран и яркость».</string>
+    <string name="webpad_hint" formatted="false">Рисуйте Apple Pencil. Двумя пальцами можно перемещать и масштабировать.</string>
+    <string name="webpad_disconnect" formatted="false">Отключиться</string>
+    <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+</resources>

@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="surf_status_a11y_charging" formatted="false">已通过{net}连接。电量 {n}%，正在充电。</string>
+    <string name="surf_btn_custom_unnamed_a11y" formatted="false">快捷按钮 {n}</string>
+    <string name="surf_status_usb" formatted="false">USB</string>
+    <string name="surf_status_wifi" formatted="false">Wi-Fi</string>
+    <string name="surf_status_reconnecting" formatted="false">正在重新连接…</string>
+    <string name="surf_battery" formatted="false">{n}%</string>
+    <string name="surf_status_a11y" formatted="false">已通过{net}连接。电量 {n}%。</string>
+    <string name="surf_monitor" formatted="false">显示器 {n} · {ratio}</string>
+    <string name="surf_btn_undo_a11y" formatted="false">撤销</string>
+    <string name="surf_btn_redo_a11y" formatted="false">重做</string>
+    <string name="surf_btn_custom_a11y" formatted="false">{name}</string>
+    <string name="surf_btn_settings_a11y" formatted="false">设置</string>
+    <string name="surf_toast_touchmode" formatted="false">未检测到触控笔。已启用触摸模式，不支持压感。</string>
+    <string name="surf_toast_penfound" formatted="false">已检测到触控笔。触摸输入已关闭。</string>
+    <string name="net_usb" formatted="false">USB</string>
+    <string name="net_wifi" formatted="false">Wi-Fi</string>
+    <string name="conn_guide_safety" formatted="false">USB 调试会让已连接的电脑获得对平板的更多访问权限。请仅允许你信任的电脑。</string>
+    <string name="conn_title" formatted="false">连接到电脑</string>
+    <string name="conn_subtitle" formatted="false">打开电脑端应用即可自动连接。</string>
+    <string name="conn_usb_section" formatted="false">USB 线缆</string>
+    <string name="conn_usb_none_title" formatted="false">未检测到线缆</string>
+    <string name="conn_usb_none_body" formatted="false">使用 USB 线缆连接平板和电脑，无需 Wi-Fi。</string>
+    <string name="conn_usb_none_badge" formatted="false">等待中</string>
+    <string name="conn_usb_waitingpc_title" formatted="false">线缆已连接</string>
+    <string name="conn_usb_waitingpc_body" formatted="false">正在等待电脑端应用…</string>
+    <string name="conn_usb_debugoff_title" formatted="false">USB 调试已关闭</string>
+    <string name="conn_usb_debugoff_body" formatted="false">通过线缆连接需要开启 USB 调试。请按照右侧步骤操作。</string>
+    <string name="conn_usb_allow_title" formatted="false">允许这台电脑吗？</string>
+    <string name="conn_usb_allow_body" formatted="false">在平板上点击“允许”以继续。</string>
+    <string name="conn_wifi_section" formatted="false">当前 Wi-Fi 网络</string>
+    <string name="conn_wifi_pc_windows" formatted="false">Windows · {ip}</string>
+    <string name="conn_wifi_pc_linux" formatted="false">Linux · {ip}</string>
+    <string name="conn_wifi_pc_paired" formatted="false">已配对</string>
+    <string name="conn_wifi_btn_connect" formatted="false">连接</string>
+    <string name="conn_wifi_searching" formatted="false">正在搜索电脑…</string>
+    <string name="conn_wifi_none" formatted="false">未找到电脑。</string>
+    <string name="conn_wifi_off" formatted="false">Wi-Fi 已关闭。你仍可使用 USB 线缆连接。</string>
+    <string name="conn_wifi_help" formatted="false">找不到电脑？请在 Windows 中检查防火墙是否允许电脑端应用通过专用网络通信。</string>
+    <string name="conn_guide_title" formatted="false">第一次使用 USB？</string>
+    <string name="conn_guide_subtitle" formatted="false">USB 连接只需设置一次。</string>
+    <string name="conn_guide_step1" formatted="false">打开 Settings › About tablet › Software information，连续点击 Build number 7 次。</string>
+    <string name="conn_guide_step2" formatted="false">返回 Settings，打开 Developer options，然后开启 USB debugging。</string>
+    <string name="conn_guide_step3" formatted="false">将平板连接到电脑，并在弹窗中点击 Allow。</string>
+    <string name="conn_guide_step4" formatted="false">确保电脑端应用已运行。平板应该会自动连接。</string>
+    <string name="conn_guide_otherbrands" formatted="false">在其他平板上，Build number 通常位于 Settings › About tablet。</string>
+    <string name="pair_title" formatted="false">正在与 {pc} 配对</string>
+    <string name="pair_code" formatted="false">{code}</string>
+    <string name="pair_body" formatted="false">确认此代码与电脑上显示的一致，然后在电脑上点击 Confirm。</string>
+    <string name="pair_btn_cancel" formatted="false">取消</string>
+    <string name="pair_err_timeout" formatted="false">配对超时，请重试。</string>
+    <string name="pair_err_declined" formatted="false">配对被拒绝。</string>
+    <string name="pair_err_unreachable" formatted="false">无法连接到 {pc}。请确认电脑端应用正在运行，且两台设备连接到同一 Wi-Fi 网络。</string>
+    <string name="conn_lost" formatted="false">连接已断开，正在重新连接…</string>
+    <string name="conn_failed" formatted="false">重新连接失败。请检查 USB 线缆或 Wi-Fi 连接。</string>
+    <string name="conn_btn_retry" formatted="false">重试</string>
+    <string name="set_language_label" formatted="false">语言</string>
+    <string name="set_language_system" formatted="false">跟随系统</string>
+    <string name="set_title" formatted="false">设置</string>
+    <string name="set_back_a11y" formatted="false">返回绘画区域</string>
+    <string name="set_status_connected" formatted="false">已通过{net}连接到 {pc}</string>
+    <string name="set_status_disconnected" formatted="false">未连接</string>
+    <string name="set_input_section" formatted="false">输入</string>
+    <string name="set_mode_label" formatted="false">模式</string>
+    <string name="set_mode_auto" formatted="false">自动</string>
+    <string name="set_mode_pen" formatted="false">仅触控笔</string>
+    <string name="set_mode_touch" formatted="false">触摸</string>
+    <string name="set_mode_auto_hint" formatted="false">检测到触控笔时优先使用触控笔。用笔绘画时会忽略触摸输入。</string>
+    <string name="set_mode_pen_hint" formatted="false">仅接受触控笔输入，忽略触摸输入。</string>
+    <string name="set_mode_touch_hint" formatted="false">用一根手指绘画，不支持压感。</string>
+    <string name="set_penbtn_samsung_tip" formatted="false">如果按键会打开 Air command，请在 Settings › Advanced features › S Pen 中将其关闭。</string>
+    <string name="set_gestures_section" formatted="false">手势</string>
+    <string name="set_gestures_label" formatted="false">双指手势</string>
+    <string name="set_gestures_hint" formatted="false">捏合缩放、旋转手势、拖动平移。使用触控笔时手势将暂停。</string>
+    <string name="set_rings_label" formatted="false">显示手指光圈</string>
+    <string name="set_rings_hint" formatted="false">使用手势时，在手指下方显示淡淡的光圈。</string>
+    <string name="set_screen_section" formatted="false">屏幕</string>
+    <string name="set_bright_label" formatted="false">绘画时的亮度</string>
+    <string name="set_bright_value" formatted="false">{n}%</string>
+    <string name="set_bright_hint" formatted="false">绘画时保持所选亮度，并防止屏幕锁定。</string>
+    <string name="set_buttons_section" formatted="false">按钮</string>
+    <string name="set_buttons_position" formatted="false">位置</string>
+    <string name="set_buttons_top" formatted="false">顶部</string>
+    <string name="set_buttons_left" formatted="false">左侧</string>
+    <string name="set_buttons_right" formatted="false">右侧</string>
+    <string name="set_slot_undo" formatted="false">撤销</string>
+    <string name="set_slot_redo" formatted="false">重做</string>
+    <string name="set_slot_empty" formatted="false">空白位置</string>
+    <string name="set_slot_setshortcut" formatted="false">设置快捷键</string>
+    <string name="set_slot_toggle_a11y" formatted="false">显示按钮 {n}</string>
+    <string name="set_footer_about" formatted="false">Slate {version} · made by Sam · GPL-3.0</string>
+    <string name="set_footer_hand" formatted="false">底部留空，方便放置手掌</string>
+    <string name="set_paired_label" formatted="false">已配对的电脑</string>
+    <string name="set_paired_forget" formatted="false">忘记这台电脑</string>
+    <string name="set_paired_forget_confirm" formatted="false">确定忘记 {pc}？通过 Wi-Fi 再次连接时需要重新配对。</string>
+    <string name="set_paired_forget_yes" formatted="false">忘记</string>
+    <string name="set_paired_forget_no" formatted="false">取消</string>
+    <string name="sc_icon_label" formatted="false">图标</string>
+    <string name="sc_icon_help" formatted="false">显示在按钮上。</string>
+    <string name="sc_icon_choose_a11y" formatted="false">选择图标：{icon}</string>
+    <string name="sc_name_label" formatted="false">名称（可选）</string>
+    <string name="sc_name_hint" formatted="false">例如：吸管工具</string>
+    <string name="sc_name_help" formatted="false">供屏幕阅读器朗读，不显示在按钮上。</string>
+    <string name="key_ctrl" formatted="false">Ctrl</string>
+    <string name="key_shift" formatted="false">Shift</string>
+    <string name="key_alt" formatted="false">Alt</string>
+    <string name="sc_title" formatted="false">设置快捷键</string>
+    <string name="sc_keys_label" formatted="false">按键</string>
+    <string name="sc_keys_mod_ctrl" formatted="false">Ctrl</string>
+    <string name="sc_keys_mod_shift" formatted="false">Shift</string>
+    <string name="sc_keys_mod_alt" formatted="false">Alt</string>
+    <string name="sc_keys_key" formatted="false">按键</string>
+    <string name="sc_keys_key_hint" formatted="false">例如：B</string>
+    <string name="sc_preview" formatted="false">快捷键：{keys}</string>
+    <string name="sc_btn_save" formatted="false">保存</string>
+    <string name="sc_btn_clear" formatted="false">清空位置</string>
+    <string name="sc_btn_cancel" formatted="false">取消</string>
+    <string name="win_status_connected_detail_charging" formatted="false">{device} · {net} · {ms} ms · 电量 {n}%，充电中</string>
+    <string name="tray_menu_monitor_item_main" formatted="false">显示器 {n}（主显示器）· {w} × {h}</string>
+    <string name="win_monitor_line_main" formatted="false">显示器 {n} · {w} × {h} · 主显示器</string>
+    <string name="test_delay_value" formatted="false">{ms} ms · {net}</string>
+    <string name="win_language_label" formatted="false">语言</string>
+    <string name="win_language_system" formatted="false">跟随系统</string>
+    <string name="tray_tip_connected" formatted="false">Slate：已连接（{net}）</string>
+    <string name="tray_tip_waiting" formatted="false">Slate：正在等待平板电脑</string>
+    <string name="tray_tip_reconnecting" formatted="false">Slate：正在重新连接…</string>
+    <string name="tray_menu_open" formatted="false">打开</string>
+    <string name="tray_menu_monitor" formatted="false">触控笔对应屏幕</string>
+    <string name="tray_menu_monitor_item" formatted="false">显示器 {n} · {w} × {h}</string>
+    <string name="tray_menu_startup" formatted="false">随 Windows 启动</string>
+    <string name="tray_menu_quit" formatted="false">退出</string>
+    <string name="tray_firstclose" formatted="false">应用仍在系统托盘中运行。右键单击图标可退出。</string>
+    <string name="win_title" formatted="false">Slate</string>
+    <string name="win_min_a11y" formatted="false">最小化到系统托盘</string>
+    <string name="win_close_a11y" formatted="false">关闭窗口（继续在托盘中运行）</string>
+    <string name="win_status_connected" formatted="false">已连接</string>
+    <string name="win_status_connected_detail" formatted="false">{device} · {net} · {ms} ms · 电量 {n}%</string>
+    <string name="win_status_waiting" formatted="false">等待平板连接</string>
+    <string name="win_status_waiting_detail" formatted="false">在平板上打开应用，然后通过 USB 或 Wi-Fi 连接。</string>
+    <string name="win_status_reconnecting" formatted="false">正在重新连接…</string>
+    <string name="win_monitor_section" formatted="false">触控笔对应屏幕</string>
+    <string name="win_monitor_main" formatted="false">主屏幕</string>
+    <string name="win_monitor_line" formatted="false">显示器 {n} · {w} × {h}</string>
+    <string name="win_monitor_tile_a11y" formatted="false">显示器 {n}，{w} × {h}</string>
+    <string name="win_toggle_startup" formatted="false">随 Windows 启动</string>
+    <string name="win_toggle_wifi" formatted="false">允许 Wi-Fi 连接</string>
+    <string name="win_toggle_usb" formatted="false">允许 USB 连接</string>
+    <string name="win_btn_paired" formatted="false">已配对的平板</string>
+    <string name="win_footer_version" formatted="false">v{version} · made by Sam · GPL-3.0</string>
+    <string name="win_footer_tray" formatted="false">关闭后继续在系统托盘运行</string>
+    <string name="pcpair_title" formatted="false">与 {device} 配对？</string>
+    <string name="pcpair_body" formatted="false">确认此代码与平板上显示的一致。</string>
+    <string name="pcpair_code" formatted="false">{code}</string>
+    <string name="pcpair_btn_confirm" formatted="false">确认</string>
+    <string name="pcpair_btn_decline" formatted="false">拒绝</string>
+    <string name="paired_title" formatted="false">已配对的平板</string>
+    <string name="paired_row_detail" formatted="false">配对日期：{date}</string>
+    <string name="paired_btn_remove" formatted="false">移除</string>
+    <string name="paired_empty" formatted="false">没有已配对的平板。</string>
+    <string name="test_pressure" formatted="false">压感</string>
+    <string name="test_hover" formatted="false">悬停</string>
+    <string name="test_hover_in" formatted="false">检测范围内</string>
+    <string name="test_hover_out" formatted="false">超出检测范围</string>
+    <string name="test_hover_touching" formatted="false">接触中</string>
+    <string name="test_tilt" formatted="false">倾斜</string>
+    <string name="test_tilt_none" formatted="false">未提供</string>
+    <string name="test_button" formatted="false">侧键</string>
+    <string name="test_button_pressed" formatted="false">已按下</string>
+    <string name="test_button_notpressed" formatted="false">未按下</string>
+    <string name="test_position" formatted="false">位置</string>
+    <string name="test_touch" formatted="false">手势</string>
+    <string name="test_touch_active" formatted="false">{n, plural, other {# 根手指}}</string>
+    <string name="test_touch_none" formatted="false">无</string>
+    <string name="test_touch_blocked" formatted="false">已忽略（正在使用触控笔）</string>
+    <string name="test_delay" formatted="false">网络延迟</string>
+    <string name="notif_battery_title" formatted="false">平板电量剩余 {n}%</string>
+    <string name="notif_battery_body" formatted="false">请为 {device} 连接充电器。绘画时 USB 连接也可能为设备充电。</string>
+    <string name="err_oldwindows" formatted="false">Slate 需要 Windows 10 (October 2018 Update) 或更高版本才能使用手写笔输入。</string>
+    <string name="err_adbmissing" formatted="false">缺少 USB 连接所需的文件。请重新安装 Slate。</string>
+    <string name="err_port" formatted="false">连接端口 {port} 被其他应用占用。请关闭该应用或重启电脑。</string>
+    <string name="err_usbdriver" formatted="false">Windows 无法通过 USB 与平板通信。请安装设备制造商的 USB 驱动程序后重试。</string>
+    <string name="linux_title" formatted="false">Slate（测试版）</string>
+    <string name="linux_toggle_startup" formatted="false">登录时启动</string>
+    <string name="linux_err_uinput" formatted="false">创建虚拟触控笔需要权限。运行附带的设置脚本，然后退出并重新登录。</string>
+    <string name="linux_monitor_note" formatted="false">在部分 Linux 桌面环境中，无论选择哪台显示器，触控笔输入都可能跨越所有显示器。</string>
+    <string name="linux_beta_note" formatted="false">Linux 支持仍处于测试阶段。你可以在项目页面反馈问题。</string>
+    <string name="icon_undo" formatted="false">撤销</string>
+    <string name="icon_redo" formatted="false">重做</string>
+    <string name="icon_brush" formatted="false">画笔</string>
+    <string name="icon_pencil" formatted="false">铅笔</string>
+    <string name="icon_eraser" formatted="false">橡皮擦</string>
+    <string name="icon_eyedropper" formatted="false">吸管工具</string>
+    <string name="icon_bucket" formatted="false">填充</string>
+    <string name="icon_hand" formatted="false">平移画布</string>
+    <string name="icon_zoomin" formatted="false">放大</string>
+    <string name="icon_zoomout" formatted="false">缩小</string>
+    <string name="icon_rotate" formatted="false">旋转</string>
+    <string name="icon_flip" formatted="false">翻转</string>
+    <string name="icon_layers" formatted="false">图层</string>
+    <string name="icon_select" formatted="false">选择</string>
+    <string name="icon_lasso" formatted="false">套索</string>
+    <string name="icon_move" formatted="false">移动</string>
+    <string name="icon_transform" formatted="false">变换</string>
+    <string name="icon_save" formatted="false">保存</string>
+    <string name="icon_sizeup" formatted="false">增大画笔</string>
+    <string name="icon_sizedown" formatted="false">缩小画笔</string>
+    <string name="icon_swap" formatted="false">交换颜色</string>
+    <string name="icon_play" formatted="false">播放</string>
+    <string name="icon_star" formatted="false">星形</string>
+    <string name="pset_title" formatted="false">画笔设置</string>
+    <string name="pset_global_title" formatted="false">全局默认设置</string>
+    <string name="pset_global_sub" formatted="false">适用于未单独设置的应用</string>
+    <string name="pset_app_sub" formatted="false">{app}位于前台时自动使用</string>
+    <string name="pset_global_tile_a11y" formatted="false">全局默认设置</string>
+    <string name="pset_tab_pressure" formatted="false">笔压</string>
+    <string name="pset_tab_buttons" formatted="false">按钮</string>
+    <string name="pset_reset" formatted="false">重置</string>
+    <string name="pset_add" formatted="false">添加应用</string>
+    <string name="pset_add_body" formatted="false">初始设置将复制全局设置。</string>
+    <string name="pset_add_cancel" formatted="false">取消</string>
+    <string name="pset_remove" formatted="false">移除应用</string>
+    <string name="pset_remove_confirm" formatted="false">移除{app}？之后将重新使用全局设置。</string>
+    <string name="pset_remove_yes" formatted="false">移除</string>
+    <string name="pset_remove_no" formatted="false">取消</string>
+    <string name="pset_axis_high" formatted="false">高</string>
+    <string name="pset_axis_output" formatted="false">输出</string>
+    <string name="pset_axis_low" formatted="false">低</string>
+    <string name="pset_min" formatted="false">最小</string>
+    <string name="pset_max" formatted="false">最大</string>
+    <string name="pset_curve_a11y" formatted="false">笔压曲线。拖动三个控制点进行调整。</string>
+    <string name="pset_feel_soft" formatted="false">轻</string>
+    <string name="pset_feel_pressure" formatted="false">压力</string>
+    <string name="pset_feel_heavy" formatted="false">重</string>
+    <string name="pset_feel_a11y" formatted="false">笔压手感，从轻到重</string>
+    <string name="pset_feel_label_soft" formatted="false">轻压力</string>
+    <string name="pset_feel_label_medium" formatted="false">中等压力</string>
+    <string name="pset_feel_label_heavy" formatted="false">重压力</string>
+    <string name="pset_preview" formatted="false">预览</string>
+    <string name="pset_pressure" formatted="false">笔压 {n}%</string>
+    <string name="pset_clear_a11y" formatted="false">清除预览</string>
+    <string name="pset_penbtn_section" formatted="false">笔侧键</string>
+    <string name="pset_penbtn_right" formatted="false">右键单击</string>
+    <string name="pset_penbtn_eraser" formatted="false">橡皮擦（按住）</string>
+    <string name="pset_penbtn_shortcut" formatted="false">快捷键</string>
+    <string name="pset_penbtn_off" formatted="false">关闭</string>
+    <string name="pset_penbtn_hold" formatted="false">按住以发送{keys}</string>
+    <string name="pset_penbtn_set" formatted="false">更改快捷键</string>
+    <string name="pset_buttons_section" formatted="false">平板按钮</string>
+    <string name="pset_buttons_note" formatted="false">按钮位置在平板上设置</string>
+    <string name="pset_using" formatted="false">正在使用{profile}</string>
+    <string name="win_btn_pensettings" formatted="false">画笔设置</string>
+    <string name="win_btn_log" formatted="false">日志</string>
+    <string name="win_btn_about" formatted="false">关于</string>
+    <string name="tray_menu_pensettings" formatted="false">画笔设置</string>
+    <string name="win_status_background" formatted="false">已连接 · 平板应用在后台运行</string>
+    <string name="win_status_nodata" formatted="false">已停止接收笔输入。正在重新连接…</string>
+    <string name="win_address" formatted="false">本机地址：{ip}</string>
+    <string name="win_address_a11y" formatted="false">复制地址</string>
+    <string name="log_title" formatted="false">日志</string>
+    <string name="log_copy" formatted="false">复制</string>
+    <string name="log_copied" formatted="false">已复制</string>
+    <string name="log_save" formatted="false">保存…</string>
+    <string name="log_clear" formatted="false">清除</string>
+    <string name="log_empty" formatted="false">暂无日志。</string>
+    <string name="log_source_pc" formatted="false">电脑</string>
+    <string name="log_source_tablet" formatted="false">平板</string>
+    <string name="about_title" formatted="false">关于 Slate</string>
+    <string name="about_version" formatted="false">版本 {version}</string>
+    <string name="about_license" formatted="false">基于GPL-3.0发布的免费开源软件</string>
+    <string name="about_credits" formatted="false">鸣谢</string>
+    <string name="about_credit_fonts" formatted="false">Roboto 和 Noto Sans 字体 — SIL Open Font License 1.1</string>
+    <string name="about_credit_icons" formatted="false">Tabler Icons — MIT License</string>
+    <string name="about_credit_adb" formatted="false">Android Debug Bridge (adb) — Apache License 2.0</string>
+    <string name="about_credit_appicons" formatted="false">画笔设置中显示的应用图标归其开发者所有，图标从电脑上安装的应用中读取。</string>
+    <string name="about_licenses" formatted="false">查看许可证</string>
+    <string name="about_update_check" formatted="false">检查更新</string>
+    <string name="about_update_soon" formatted="false">发布后开放</string>
+    <string name="about_update_checking" formatted="false">正在检查…</string>
+    <string name="about_update_latest" formatted="false">已是最新版本。</string>
+    <string name="about_update_available" formatted="false">版本 {version} 已发布。</string>
+    <string name="about_update_download" formatted="false">下载</string>
+    <string name="about_update_failed" formatted="false">无法检查更新，请稍后重试。</string>
+    <string name="about_update_auto" formatted="false">每周自动检查一次更新</string>
+    <string name="set_idle_label" formatted="false">闲置时调暗</string>
+    <string name="set_idle_minutes" formatted="false">{n, plural, other {# 分钟}}</string>
+    <string name="set_idle_never" formatted="false">从不</string>
+    <string name="set_idle_hint" formatted="false">一段时间未使用平板后，屏幕会自动变暗。触摸屏幕即可唤醒，连接不会中断。</string>
+    <string name="set_rotate_label" formatted="false">旋转 180°</string>
+    <string name="set_rotate_hint" formatted="false">如果更习惯反向放置平板，可以将屏幕旋转过来。</string>
+    <string name="set_about" formatted="false">关于</string>
+    <string name="set_log" formatted="false">日志</string>
+    <string name="set_buttons_pcnote" formatted="false">这些按钮的快捷键在电脑端应用的“画笔设置 › 按钮”中按应用分别设置。</string>
+    <string name="bg_title" formatted="false">保持后台运行</string>
+    <string name="bg_body" formatted="false">要在应用最小化或屏幕锁定后保持连接，请允许此应用不受电池使用限制。</string>
+    <string name="bg_open" formatted="false">打开电池设置</string>
+    <string name="bg_later" formatted="false">暂不</string>
+    <string name="notif_channel" formatted="false">连接</string>
+    <string name="notif_connected" formatted="false">已通过{net}连接到{pc}</string>
+    <string name="notif_waiting" formatted="false">等待电脑连接</string>
+    <string name="notif_disconnect" formatted="false">断开连接</string>
+    <string name="conn_manual_link" formatted="false">输入电脑地址</string>
+    <string name="conn_manual_title" formatted="false">通过地址连接</string>
+    <string name="conn_manual_label" formatted="false">电脑地址</string>
+    <string name="conn_manual_hint" formatted="false">例如：192.168.1.24</string>
+    <string name="conn_manual_help" formatted="false">可在电脑端应用窗口中找到。</string>
+    <string name="conn_manual_connect" formatted="false">连接</string>
+    <string name="conn_manual_cancel" formatted="false">取消</string>
+    <string name="conn_wifi_hotspot" formatted="false">没有Wi-Fi？可以在手机或电脑上开启热点，并将两台设备连接到该热点。</string>
+    <string name="pset_add_search" formatted="false">搜索应用</string>
+    <string name="pset_add_browse" formatted="false">浏览…</string>
+    <string name="pset_add_nomatch" formatted="false">没有找到匹配的应用。请点击“浏览”选择程序文件。</string>
+    <string name="pset_add_filetype" formatted="false">程序</string>
+    <string name="about_tagline" formatted="false">让绘画更简单</string>
+    <string name="set_appearance_label" formatted="false">外观</string>
+    <string name="set_appearance_system" formatted="false">跟随系统</string>
+    <string name="set_appearance_light" formatted="false">浅色</string>
+    <string name="set_appearance_dark" formatted="false">深色</string>
+    <string name="set_appearance_hint" formatted="false">“跟随系统”会采用平板电脑的浅色或深色设置。绘画区域始终保持深色。</string>
+    <string name="pset_curve_hint" formatted="false">点击曲线可添加控制点。将控制点拖出图表即可删除。</string>
+    <string name="pset_add_has" formatted="false">已有设置</string>
+    <string name="sc_keys_press" formatted="false">请按下按键…</string>
+    <string name="about_description" formatted="false">大多数应用会把平板变成绘画用的第二块屏幕。Slate 则反其道而行之：它能把你的 Android 平板变成连接电脑使用的无屏数位板。\n\n为什么？因为长时间低头弯腰盯着屏幕画画，实在谈不上舒服。明明手里已经有一台好用的平板，还要再买一块数位板，多少有点折腾。\n\n所以就有了 Slate。这是一款免费、开源的小工具，最初只是为了解决我自己的问题。想着或许也能让其他人画画时轻松一点。</string>
+    <string name="mac_err_access" formatted="false">Slate 需要“辅助功能”权限才能控制触控笔。点按“打开设置”，打开 Slate，然后退出并重新打开 Slate。</string>
+    <string name="mac_btn_access" formatted="false">打开设置</string>
+    <string name="mac_beta_note" formatted="false">Mac 支持仍处于测试阶段。你可以在项目页面反馈问题。</string>
+    <string name="mac_gestures_note" formatted="false">在 Mac 上，双指拖动可滚动，双指捏合可缩放。暂不支持旋转手势。</string>
+    <string name="web_btn" formatted="false">iPad（测试版）</string>
+    <string name="web_title" formatted="false">使用 iPad</string>
+    <string name="web_step1" formatted="false">将 iPad 连接到与这台电脑相同的 Wi-Fi。</string>
+    <string name="web_step2" formatted="false">在 iPad 上用 Safari 或 Chrome 打开此地址：</string>
+    <string name="web_step3" formatted="false">然后轻点“共享”›“添加到主屏幕”，下次 Slate 将以全屏打开。</string>
+    <string name="web_note" formatted="false">iPad 版仍处于测试阶段。它通过 Wi-Fi 工作，支持 Apple Pencil 的压感和倾斜。</string>
+    <string name="web_wifioff" formatted="false">Wi-Fi 连接已关闭。要使用 iPad，请在主窗口中将其打开。</string>
+    <string name="web_noaddress" formatted="false">这台电脑未连接到网络。</string>
+    <string name="webpad_connecting" formatted="false">正在连接到电脑…</string>
+    <string name="webpad_connected" formatted="false">已连接到 {pc}</string>
+    <string name="webpad_wifioff" formatted="false">电脑应用中的 Wi-Fi 连接已关闭。请将其打开，然后重试。</string>
+    <string name="webpad_busy" formatted="false">电脑正在与另一台平板配对。请稍后重试。</string>
+    <string name="webpad_install_title" formatted="false">将 Slate 添加到主屏幕</string>
+    <string name="webpad_install_body" formatted="false">轻点“共享”，然后轻点“添加到主屏幕”。Slate 将以全屏打开，不显示浏览器工具栏。</string>
+    <string name="webpad_install_later" formatted="false">以后再说</string>
+    <string name="webpad_tip_autolock" formatted="false">为避免绘画时屏幕锁定，请在“设置”›“显示与亮度”中将“自动锁定”设为“永不”。</string>
+    <string name="webpad_hint" formatted="false">使用 Apple Pencil 绘画。用双指平移和缩放。</string>
+    <string name="webpad_disconnect" formatted="false">断开连接</string>
+    <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+</resources>

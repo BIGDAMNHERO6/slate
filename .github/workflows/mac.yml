@@ -1,0 +1,15 @@
+# Builds the Mac app on GitHub's Mac machines. Run it from the Actions tab (Run workflow);
+# the zip appears under the run's Artifacts.
+name: Mac build
+on:
+  workflow_dispatch:
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pc/mac/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Slate-mac
+          path: pc/mac/build/Slate-*-mac.zip

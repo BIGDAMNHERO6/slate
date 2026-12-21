@@ -1,0 +1,11 @@
+Slate includes the following third-party components:
+
+Roboto, Noto Sans JP, Noto Sans SC, Noto Sans KR
+  SIL Open Font License, Version 1.1 (see OFL.txt)
+
+Tabler Icons
+  MIT License, Copyright (c) 2020-2026 Pawel Kuna (see TABLER-LICENSE.txt)
+
+Android Debug Bridge (adb), AdbWinApi.dll, AdbWinUsbApi.dll
+  Copyright The Android Open Source Project
+  Apache License, Version 2.0 (see APACHE-2.0.txt)

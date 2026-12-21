@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="surf_status_a11y_charging" formatted="false">{net}로 연결됨. 배터리 {n}%, 충전 중.</string>
+    <string name="surf_btn_custom_unnamed_a11y" formatted="false">단축키 버튼 {n}</string>
+    <string name="surf_status_usb" formatted="false">USB</string>
+    <string name="surf_status_wifi" formatted="false">Wi-Fi</string>
+    <string name="surf_status_reconnecting" formatted="false">다시 연결하는 중…</string>
+    <string name="surf_battery" formatted="false">{n}%</string>
+    <string name="surf_status_a11y" formatted="false">{net}로 연결됨. 배터리 {n}%.</string>
+    <string name="surf_monitor" formatted="false">모니터 {n} · {ratio}</string>
+    <string name="surf_btn_undo_a11y" formatted="false">실행 취소</string>
+    <string name="surf_btn_redo_a11y" formatted="false">다시 실행</string>
+    <string name="surf_btn_custom_a11y" formatted="false">{name}</string>
+    <string name="surf_btn_settings_a11y" formatted="false">설정</string>
+    <string name="surf_toast_touchmode" formatted="false">펜이 감지되지 않았습니다. 터치 모드가 켜졌으며 필압은 지원되지 않습니다.</string>
+    <string name="surf_toast_penfound" formatted="false">펜이 감지되었습니다. 터치 입력이 꺼졌습니다.</string>
+    <string name="net_usb" formatted="false">USB</string>
+    <string name="net_wifi" formatted="false">Wi-Fi</string>
+    <string name="conn_guide_safety" formatted="false">USB 디버깅을 켜면 연결된 PC가 태블릿에 더 많이 접근할 수 있습니다. 신뢰하는 PC만 허용하세요.</string>
+    <string name="conn_title" formatted="false">PC에 연결</string>
+    <string name="conn_subtitle" formatted="false">PC 앱을 열면 자동으로 연결됩니다.</string>
+    <string name="conn_usb_section" formatted="false">USB 케이블</string>
+    <string name="conn_usb_none_title" formatted="false">케이블이 감지되지 않음</string>
+    <string name="conn_usb_none_body" formatted="false">USB 케이블로 태블릿을 PC에 연결하세요. Wi-Fi는 필요하지 않습니다.</string>
+    <string name="conn_usb_none_badge" formatted="false">대기 중</string>
+    <string name="conn_usb_waitingpc_title" formatted="false">케이블 연결됨</string>
+    <string name="conn_usb_waitingpc_body" formatted="false">PC 앱을 기다리는 중…</string>
+    <string name="conn_usb_debugoff_title" formatted="false">USB 디버깅이 꺼져 있음</string>
+    <string name="conn_usb_debugoff_body" formatted="false">케이블로 연결하려면 USB 디버깅을 켜세요. 오른쪽 안내를 따르세요.</string>
+    <string name="conn_usb_allow_title" formatted="false">이 PC를 허용할까요?</string>
+    <string name="conn_usb_allow_body" formatted="false">계속하려면 태블릿에서 허용을 누르세요.</string>
+    <string name="conn_wifi_section" formatted="false">현재 Wi-Fi 네트워크</string>
+    <string name="conn_wifi_pc_windows" formatted="false">Windows · {ip}</string>
+    <string name="conn_wifi_pc_linux" formatted="false">Linux · {ip}</string>
+    <string name="conn_wifi_pc_paired" formatted="false">페어링됨</string>
+    <string name="conn_wifi_btn_connect" formatted="false">연결</string>
+    <string name="conn_wifi_searching" formatted="false">PC 검색 중…</string>
+    <string name="conn_wifi_none" formatted="false">PC를 찾을 수 없습니다.</string>
+    <string name="conn_wifi_off" formatted="false">Wi-Fi가 꺼져 있습니다. USB 케이블로도 연결할 수 있습니다.</string>
+    <string name="conn_wifi_help" formatted="false">PC가 보이지 않나요? Windows에서 방화벽이 개인 네트워크의 PC 앱 연결을 허용하는지 확인하세요.</string>
+    <string name="conn_guide_title" formatted="false">USB를 처음 사용하시나요?</string>
+    <string name="conn_guide_subtitle" formatted="false">USB 연결을 위한 최초 1회 설정입니다.</string>
+    <string name="conn_guide_step1" formatted="false">Settings › About tablet › Software information을 열고 Build number를 7번 누르세요.</string>
+    <string name="conn_guide_step2" formatted="false">Settings로 돌아가 Developer options을 열고 USB debugging을 켜세요.</string>
+    <string name="conn_guide_step3" formatted="false">태블릿을 PC에 연결한 뒤 표시되는 창에서 Allow를 누르세요.</string>
+    <string name="conn_guide_step4" formatted="false">PC 앱이 실행 중인지 확인하세요. 태블릿이 자동으로 연결됩니다.</string>
+    <string name="conn_guide_otherbrands" formatted="false">다른 태블릿에서는 Build number가 보통 Settings › About tablet에 있습니다.</string>
+    <string name="pair_title" formatted="false">{pc}와 페어링 중</string>
+    <string name="pair_code" formatted="false">{code}</string>
+    <string name="pair_body" formatted="false">이 코드가 PC에 표시된 코드와 같은지 확인한 뒤 PC에서 Confirm을 클릭하세요.</string>
+    <string name="pair_btn_cancel" formatted="false">취소</string>
+    <string name="pair_err_timeout" formatted="false">페어링 시간이 초과되었습니다. 다시 시도하세요.</string>
+    <string name="pair_err_declined" formatted="false">페어링이 거부되었습니다.</string>
+    <string name="pair_err_unreachable" formatted="false">{pc}에 연결할 수 없습니다. PC 앱이 실행 중이고 두 기기가 같은 Wi-Fi에 연결되어 있는지 확인하세요.</string>
+    <string name="conn_lost" formatted="false">연결이 끊겼습니다. 다시 연결하는 중…</string>
+    <string name="conn_failed" formatted="false">다시 연결하지 못했습니다. USB 케이블이나 Wi-Fi 연결을 확인하세요.</string>
+    <string name="conn_btn_retry" formatted="false">다시 시도</string>
+    <string name="set_language_label" formatted="false">언어</string>
+    <string name="set_language_system" formatted="false">시스템 기본값</string>
+    <string name="set_title" formatted="false">설정</string>
+    <string name="set_back_a11y" formatted="false">그리기 화면으로 돌아가기</string>
+    <string name="set_status_connected" formatted="false">{net}로 {pc}에 연결됨</string>
+    <string name="set_status_disconnected" formatted="false">연결 안 됨</string>
+    <string name="set_input_section" formatted="false">입력</string>
+    <string name="set_mode_label" formatted="false">모드</string>
+    <string name="set_mode_auto" formatted="false">자동</string>
+    <string name="set_mode_pen" formatted="false">펜만 사용</string>
+    <string name="set_mode_touch" formatted="false">터치</string>
+    <string name="set_mode_auto_hint" formatted="false">펜이 있으면 펜을 사용합니다. 펜으로 그리는 동안 터치 입력은 무시됩니다.</string>
+    <string name="set_mode_pen_hint" formatted="false">펜 입력만 받습니다. 터치 입력은 무시됩니다.</string>
+    <string name="set_mode_touch_hint" formatted="false">손가락 하나로 그립니다. 필압은 지원되지 않습니다.</string>
+    <string name="set_penbtn_samsung_tip" formatted="false">버튼을 눌렀을 때 Air command가 열리면 Settings › Advanced features › S Pen에서 끄세요.</string>
+    <string name="set_gestures_section" formatted="false">제스처</string>
+    <string name="set_gestures_label" formatted="false">두 손가락 제스처</string>
+    <string name="set_gestures_hint" formatted="false">오므려 확대·축소하고, 돌려 회전하고, 드래그해 이동합니다. 펜 사용 중에는 꺼집니다.</string>
+    <string name="set_rings_label" formatted="false">손가락 표시 링 보기</string>
+    <string name="set_rings_hint" formatted="false">제스처 중 손가락 아래에 희미한 빛을 표시합니다.</string>
+    <string name="set_screen_section" formatted="false">화면</string>
+    <string name="set_bright_label" formatted="false">그리는 동안 밝기</string>
+    <string name="set_bright_value" formatted="false">{n}%</string>
+    <string name="set_bright_hint" formatted="false">그리는 동안 선택한 밝기를 유지하고 화면 잠금을 방지합니다.</string>
+    <string name="set_buttons_section" formatted="false">버튼</string>
+    <string name="set_buttons_position" formatted="false">위치</string>
+    <string name="set_buttons_top" formatted="false">위</string>
+    <string name="set_buttons_left" formatted="false">왼쪽</string>
+    <string name="set_buttons_right" formatted="false">오른쪽</string>
+    <string name="set_slot_undo" formatted="false">실행 취소</string>
+    <string name="set_slot_redo" formatted="false">다시 실행</string>
+    <string name="set_slot_empty" formatted="false">빈 슬롯</string>
+    <string name="set_slot_setshortcut" formatted="false">단축키 설정</string>
+    <string name="set_slot_toggle_a11y" formatted="false">버튼 {n} 표시</string>
+    <string name="set_footer_about" formatted="false">Slate {version} · made by Sam · GPL-3.0</string>
+    <string name="set_footer_hand" formatted="false">손을 놓을 수 있도록 아래쪽 가장자리를 비워 둡니다</string>
+    <string name="set_paired_label" formatted="false">페어링된 PC</string>
+    <string name="set_paired_forget" formatted="false">이 PC 등록 해제</string>
+    <string name="set_paired_forget_confirm" formatted="false">{pc}의 등록을 해제할까요? Wi-Fi로 연결하려면 다시 페어링해야 합니다.</string>
+    <string name="set_paired_forget_yes" formatted="false">등록 해제</string>
+    <string name="set_paired_forget_no" formatted="false">취소</string>
+    <string name="sc_icon_label" formatted="false">아이콘</string>
+    <string name="sc_icon_help" formatted="false">버튼에 표시됩니다.</string>
+    <string name="sc_icon_choose_a11y" formatted="false">아이콘 선택: {icon}</string>
+    <string name="sc_name_label" formatted="false">이름(선택 사항)</string>
+    <string name="sc_name_hint" formatted="false">예: 스포이트</string>
+    <string name="sc_name_help" formatted="false">스크린 리더가 읽어 줍니다. 버튼에는 표시되지 않습니다.</string>
+    <string name="key_ctrl" formatted="false">Ctrl</string>
+    <string name="key_shift" formatted="false">Shift</string>
+    <string name="key_alt" formatted="false">Alt</string>
+    <string name="sc_title" formatted="false">단축키 설정</string>
+    <string name="sc_keys_label" formatted="false">키</string>
+    <string name="sc_keys_mod_ctrl" formatted="false">Ctrl</string>
+    <string name="sc_keys_mod_shift" formatted="false">Shift</string>
+    <string name="sc_keys_mod_alt" formatted="false">Alt</string>
+    <string name="sc_keys_key" formatted="false">키</string>
+    <string name="sc_keys_key_hint" formatted="false">예: B</string>
+    <string name="sc_preview" formatted="false">단축키: {keys}</string>
+    <string name="sc_btn_save" formatted="false">저장</string>
+    <string name="sc_btn_clear" formatted="false">슬롯 비우기</string>
+    <string name="sc_btn_cancel" formatted="false">취소</string>
+    <string name="win_status_connected_detail_charging" formatted="false">{device} · {net} · {ms} ms · 배터리 {n}%, 충전 중</string>
+    <string name="tray_menu_monitor_item_main" formatted="false">모니터 {n}(주 모니터) · {w} × {h}</string>
+    <string name="win_monitor_line_main" formatted="false">모니터 {n} · {w} × {h} · 주 디스플레이</string>
+    <string name="test_delay_value" formatted="false">{ms} ms · {net}</string>
+    <string name="win_language_label" formatted="false">언어</string>
+    <string name="win_language_system" formatted="false">시스템 기본값</string>
+    <string name="tray_tip_connected" formatted="false">Slate: 연결됨 ({net})</string>
+    <string name="tray_tip_waiting" formatted="false">Slate: 태블릿 연결 대기 중</string>
+    <string name="tray_tip_reconnecting" formatted="false">Slate: 다시 연결하는 중…</string>
+    <string name="tray_menu_open" formatted="false">열기</string>
+    <string name="tray_menu_monitor" formatted="false">펜 입력 대상</string>
+    <string name="tray_menu_monitor_item" formatted="false">모니터 {n} · {w} × {h}</string>
+    <string name="tray_menu_startup" formatted="false">Windows 시작 시 실행</string>
+    <string name="tray_menu_quit" formatted="false">종료</string>
+    <string name="tray_firstclose" formatted="false">앱이 시스템 트레이에서 계속 실행됩니다. 종료하려면 아이콘을 마우스 오른쪽 버튼으로 클릭하세요.</string>
+    <string name="win_title" formatted="false">Slate</string>
+    <string name="win_min_a11y" formatted="false">시스템 트레이로 최소화</string>
+    <string name="win_close_a11y" formatted="false">창 닫기 (트레이에서 계속 실행)</string>
+    <string name="win_status_connected" formatted="false">연결됨</string>
+    <string name="win_status_connected_detail" formatted="false">{device} · {net} · {ms} ms · 배터리 {n}%</string>
+    <string name="win_status_waiting" formatted="false">태블릿 대기 중</string>
+    <string name="win_status_waiting_detail" formatted="false">태블릿에서 앱을 열고 USB 또는 Wi-Fi로 연결하세요.</string>
+    <string name="win_status_reconnecting" formatted="false">다시 연결하는 중…</string>
+    <string name="win_monitor_section" formatted="false">펜 입력 대상</string>
+    <string name="win_monitor_main" formatted="false">기본</string>
+    <string name="win_monitor_line" formatted="false">모니터 {n} · {w} × {h}</string>
+    <string name="win_monitor_tile_a11y" formatted="false">모니터 {n}, {w} × {h}</string>
+    <string name="win_toggle_startup" formatted="false">Windows 시작 시 실행</string>
+    <string name="win_toggle_wifi" formatted="false">Wi-Fi 연결 허용</string>
+    <string name="win_toggle_usb" formatted="false">USB 연결 허용</string>
+    <string name="win_btn_paired" formatted="false">페어링된 태블릿</string>
+    <string name="win_footer_version" formatted="false">v{version} · made by Sam · GPL-3.0</string>
+    <string name="win_footer_tray" formatted="false">창을 닫아도 트레이에서 계속 실행</string>
+    <string name="pcpair_title" formatted="false">{device}와 페어링할까요?</string>
+    <string name="pcpair_body" formatted="false">이 코드가 태블릿에 표시된 코드와 같은지 확인하세요.</string>
+    <string name="pcpair_code" formatted="false">{code}</string>
+    <string name="pcpair_btn_confirm" formatted="false">확인</string>
+    <string name="pcpair_btn_decline" formatted="false">거부</string>
+    <string name="paired_title" formatted="false">페어링된 태블릿</string>
+    <string name="paired_row_detail" formatted="false">페어링한 날짜: {date}</string>
+    <string name="paired_btn_remove" formatted="false">제거</string>
+    <string name="paired_empty" formatted="false">페어링된 태블릿이 없습니다.</string>
+    <string name="test_pressure" formatted="false">필압</string>
+    <string name="test_hover" formatted="false">호버</string>
+    <string name="test_hover_in" formatted="false">인식 범위 안</string>
+    <string name="test_hover_out" formatted="false">인식 범위 밖</string>
+    <string name="test_hover_touching" formatted="false">접촉 중</string>
+    <string name="test_tilt" formatted="false">기울기</string>
+    <string name="test_tilt_none" formatted="false">보고되지 않음</string>
+    <string name="test_button" formatted="false">측면 버튼</string>
+    <string name="test_button_pressed" formatted="false">눌림</string>
+    <string name="test_button_notpressed" formatted="false">눌리지 않음</string>
+    <string name="test_position" formatted="false">위치</string>
+    <string name="test_touch" formatted="false">제스처</string>
+    <string name="test_touch_active" formatted="false">{n, plural, other {손가락 #개}}</string>
+    <string name="test_touch_none" formatted="false">없음</string>
+    <string name="test_touch_blocked" formatted="false">무시됨 (펜 사용 중)</string>
+    <string name="test_delay" formatted="false">네트워크 지연</string>
+    <string name="notif_battery_title" formatted="false">태블릿 배터리 {n}%</string>
+    <string name="notif_battery_body" formatted="false">{device}를 충전기에 연결하세요. 그리는 동안 USB로도 충전될 수 있습니다.</string>
+    <string name="err_oldwindows" formatted="false">펜 입력을 사용하려면 Windows 10 (October 2018 Update) 이상이 필요합니다.</string>
+    <string name="err_adbmissing" formatted="false">USB 연결에 필요한 파일이 없습니다. Slate를 다시 설치하세요.</string>
+    <string name="err_port" formatted="false">연결 포트 {port}를 다른 앱이 사용 중입니다. 해당 앱을 닫거나 PC를 재시작하세요.</string>
+    <string name="err_usbdriver" formatted="false">Windows가 USB로 태블릿과 통신할 수 없습니다. 제조사의 USB 드라이버를 설치하고 다시 시도하세요.</string>
+    <string name="linux_title" formatted="false">Slate (베타)</string>
+    <string name="linux_toggle_startup" formatted="false">로그인 시 실행</string>
+    <string name="linux_err_uinput" formatted="false">가상 펜을 만들려면 권한이 필요합니다. 포함된 설정 스크립트를 실행한 뒤 로그아웃했다가 다시 로그인하세요.</string>
+    <string name="linux_monitor_note" formatted="false">일부 Linux 데스크톱에서는 선택과 관계없이 펜 입력이 모든 모니터에 적용될 수 있습니다.</string>
+    <string name="linux_beta_note" formatted="false">Linux 지원은 베타 버전입니다. 문제는 프로젝트 페이지에서 신고할 수 있습니다.</string>
+    <string name="icon_undo" formatted="false">실행 취소</string>
+    <string name="icon_redo" formatted="false">다시 실행</string>
+    <string name="icon_brush" formatted="false">브러시</string>
+    <string name="icon_pencil" formatted="false">연필</string>
+    <string name="icon_eraser" formatted="false">지우개</string>
+    <string name="icon_eyedropper" formatted="false">스포이트</string>
+    <string name="icon_bucket" formatted="false">채우기</string>
+    <string name="icon_hand" formatted="false">캔버스 이동</string>
+    <string name="icon_zoomin" formatted="false">확대</string>
+    <string name="icon_zoomout" formatted="false">축소</string>
+    <string name="icon_rotate" formatted="false">회전</string>
+    <string name="icon_flip" formatted="false">뒤집기</string>
+    <string name="icon_layers" formatted="false">레이어</string>
+    <string name="icon_select" formatted="false">선택</string>
+    <string name="icon_lasso" formatted="false">올가미</string>
+    <string name="icon_move" formatted="false">이동</string>
+    <string name="icon_transform" formatted="false">변형</string>
+    <string name="icon_save" formatted="false">저장</string>
+    <string name="icon_sizeup" formatted="false">브러시 크기 키우기</string>
+    <string name="icon_sizedown" formatted="false">브러시 크기 줄이기</string>
+    <string name="icon_swap" formatted="false">색상 전환</string>
+    <string name="icon_play" formatted="false">재생</string>
+    <string name="icon_star" formatted="false">별</string>
+    <string name="pset_title" formatted="false">펜 설정</string>
+    <string name="pset_global_title" formatted="false">전체 기본 설정</string>
+    <string name="pset_global_sub" formatted="false">별도 설정이 없는 앱에 적용</string>
+    <string name="pset_app_sub" formatted="false">{app}이(가) 활성화되면 자동 적용</string>
+    <string name="pset_global_tile_a11y" formatted="false">전체 기본 설정</string>
+    <string name="pset_tab_pressure" formatted="false">필압</string>
+    <string name="pset_tab_buttons" formatted="false">버튼</string>
+    <string name="pset_reset" formatted="false">초기화</string>
+    <string name="pset_add" formatted="false">앱 추가</string>
+    <string name="pset_add_body" formatted="false">처음에는 전체 기본 설정이 복사됩니다.</string>
+    <string name="pset_add_cancel" formatted="false">취소</string>
+    <string name="pset_remove" formatted="false">앱 제거</string>
+    <string name="pset_remove_confirm" formatted="false">{app}을(를) 제거할까요? 다시 전체 기본 설정을 사용합니다.</string>
+    <string name="pset_remove_yes" formatted="false">제거</string>
+    <string name="pset_remove_no" formatted="false">취소</string>
+    <string name="pset_axis_high" formatted="false">높음</string>
+    <string name="pset_axis_output" formatted="false">출력</string>
+    <string name="pset_axis_low" formatted="false">낮음</string>
+    <string name="pset_min" formatted="false">최소</string>
+    <string name="pset_max" formatted="false">최대</string>
+    <string name="pset_curve_a11y" formatted="false">필압 곡선입니다. 세 점을 드래그해 조절하세요.</string>
+    <string name="pset_feel_soft" formatted="false">부드럽게</string>
+    <string name="pset_feel_pressure" formatted="false">압력</string>
+    <string name="pset_feel_heavy" formatted="false">강하게</string>
+    <string name="pset_feel_a11y" formatted="false">필압 감도: 부드럽게부터 강하게까지</string>
+    <string name="pset_feel_label_soft" formatted="false">약한 필압</string>
+    <string name="pset_feel_label_medium" formatted="false">보통 필압</string>
+    <string name="pset_feel_label_heavy" formatted="false">강한 필압</string>
+    <string name="pset_preview" formatted="false">미리보기</string>
+    <string name="pset_pressure" formatted="false">필압 {n}%</string>
+    <string name="pset_clear_a11y" formatted="false">미리보기 지우기</string>
+    <string name="pset_penbtn_section" formatted="false">펜 버튼</string>
+    <string name="pset_penbtn_right" formatted="false">마우스 오른쪽 버튼</string>
+    <string name="pset_penbtn_eraser" formatted="false">지우개(누르고 있기)</string>
+    <string name="pset_penbtn_shortcut" formatted="false">단축키</string>
+    <string name="pset_penbtn_off" formatted="false">끔</string>
+    <string name="pset_penbtn_hold" formatted="false">누르고 있으면 {keys} 입력</string>
+    <string name="pset_penbtn_set" formatted="false">단축키 변경</string>
+    <string name="pset_buttons_section" formatted="false">태블릿 버튼</string>
+    <string name="pset_buttons_note" formatted="false">위치는 태블릿에서 설정</string>
+    <string name="pset_using" formatted="false">사용 중: {profile}</string>
+    <string name="win_btn_pensettings" formatted="false">펜 설정</string>
+    <string name="win_btn_log" formatted="false">로그</string>
+    <string name="win_btn_about" formatted="false">정보</string>
+    <string name="tray_menu_pensettings" formatted="false">펜 설정</string>
+    <string name="win_status_background" formatted="false">연결됨 · 태블릿 앱이 백그라운드에서 실행 중</string>
+    <string name="win_status_nodata" formatted="false">펜 데이터가 수신되지 않습니다. 다시 연결 중…</string>
+    <string name="win_address" formatted="false">이 PC의 주소: {ip}</string>
+    <string name="win_address_a11y" formatted="false">주소 복사</string>
+    <string name="log_title" formatted="false">로그</string>
+    <string name="log_copy" formatted="false">복사</string>
+    <string name="log_copied" formatted="false">복사됨</string>
+    <string name="log_save" formatted="false">저장…</string>
+    <string name="log_clear" formatted="false">지우기</string>
+    <string name="log_empty" formatted="false">아직 기록이 없습니다.</string>
+    <string name="log_source_pc" formatted="false">PC</string>
+    <string name="log_source_tablet" formatted="false">태블릿</string>
+    <string name="about_title" formatted="false">Slate 정보</string>
+    <string name="about_version" formatted="false">버전 {version}</string>
+    <string name="about_license" formatted="false">GPL-3.0으로 배포되는 무료 오픈 소스 소프트웨어</string>
+    <string name="about_credits" formatted="false">크레딧</string>
+    <string name="about_credit_fonts" formatted="false">Roboto 및 Noto Sans 글꼴 — SIL Open Font License 1.1</string>
+    <string name="about_credit_icons" formatted="false">Tabler Icons — MIT License</string>
+    <string name="about_credit_adb" formatted="false">Android Debug Bridge (adb) — Apache License 2.0</string>
+    <string name="about_credit_appicons" formatted="false">펜 설정에 표시되는 앱 아이콘의 권리는 각 제작자에게 있으며, PC에 설치된 앱에서 가져옵니다.</string>
+    <string name="about_licenses" formatted="false">라이선스 보기</string>
+    <string name="about_update_check" formatted="false">업데이트 확인</string>
+    <string name="about_update_soon" formatted="false">출시 후 이용 가능</string>
+    <string name="about_update_checking" formatted="false">확인 중…</string>
+    <string name="about_update_latest" formatted="false">최신 버전입니다.</string>
+    <string name="about_update_available" formatted="false">버전 {version}을(를) 사용할 수 있습니다.</string>
+    <string name="about_update_download" formatted="false">다운로드</string>
+    <string name="about_update_failed" formatted="false">업데이트를 확인할 수 없습니다. 나중에 다시 시도하세요.</string>
+    <string name="about_update_auto" formatted="false">일주일에 한 번 자동으로 업데이트 확인</string>
+    <string name="set_idle_label" formatted="false">사용하지 않을 때 화면 어둡게</string>
+    <string name="set_idle_minutes" formatted="false">{n, plural, other {#분}}</string>
+    <string name="set_idle_never" formatted="false">안 함</string>
+    <string name="set_idle_hint" formatted="false">태블릿을 잠시 사용하지 않으면 화면이 어두워집니다. 화면을 터치하면 다시 밝아집니다. 연결은 유지됩니다.</string>
+    <string name="set_rotate_label" formatted="false">180° 회전</string>
+    <string name="set_rotate_hint" formatted="false">태블릿을 반대 방향으로 놓고 쓰고 싶을 때 화면을 회전합니다.</string>
+    <string name="set_about" formatted="false">정보</string>
+    <string name="set_log" formatted="false">로그</string>
+    <string name="set_buttons_pcnote" formatted="false">이 버튼의 단축키는 PC 앱의 \'펜 설정 › 버튼\'에서 앱별로 설정합니다.</string>
+    <string name="bg_title" formatted="false">백그라운드에서 계속 실행</string>
+    <string name="bg_body" formatted="false">앱을 최소화하거나 화면을 잠가도 연결을 유지하려면 이 앱의 배터리 사용을 제한하지 않도록 설정하세요.</string>
+    <string name="bg_open" formatted="false">배터리 설정 열기</string>
+    <string name="bg_later" formatted="false">나중에</string>
+    <string name="notif_channel" formatted="false">연결</string>
+    <string name="notif_connected" formatted="false">{net}(으)로 {pc}에 연결됨</string>
+    <string name="notif_waiting" formatted="false">PC 연결 대기 중</string>
+    <string name="notif_disconnect" formatted="false">연결 해제</string>
+    <string name="conn_manual_link" formatted="false">PC 주소 입력</string>
+    <string name="conn_manual_title" formatted="false">주소로 연결</string>
+    <string name="conn_manual_label" formatted="false">PC 주소</string>
+    <string name="conn_manual_hint" formatted="false">예: 192.168.1.24</string>
+    <string name="conn_manual_help" formatted="false">PC 앱 창에서 확인할 수 있습니다.</string>
+    <string name="conn_manual_connect" formatted="false">연결</string>
+    <string name="conn_manual_cancel" formatted="false">취소</string>
+    <string name="conn_wifi_hotspot" formatted="false">Wi-Fi가 없나요? 휴대전화나 PC에서 핫스팟을 켠 뒤 두 기기를 모두 연결하세요.</string>
+    <string name="pset_add_search" formatted="false">앱 검색</string>
+    <string name="pset_add_browse" formatted="false">찾아보기…</string>
+    <string name="pset_add_nomatch" formatted="false">검색 결과가 없습니다. ‘찾아보기’를 눌러 프로그램 파일을 선택하세요.</string>
+    <string name="pset_add_filetype" formatted="false">프로그램</string>
+    <string name="about_tagline" formatted="false">더 간편하게 그리는 방법</string>
+    <string name="set_appearance_label" formatted="false">테마</string>
+    <string name="set_appearance_system" formatted="false">시스템 설정</string>
+    <string name="set_appearance_light" formatted="false">라이트</string>
+    <string name="set_appearance_dark" formatted="false">다크</string>
+    <string name="set_appearance_hint" formatted="false">시스템 설정을 선택하면 태블릿의 라이트 또는 다크 모드를 따릅니다. 그리기 영역은 항상 어둡게 유지됩니다.</string>
+    <string name="pset_curve_hint" formatted="false">곡선을 클릭하면 점이 추가됩니다. 점을 그래프 밖으로 끌면 삭제됩니다.</string>
+    <string name="pset_add_has" formatted="false">설정 있음</string>
+    <string name="sc_keys_press" formatted="false">키를 누르세요…</string>
+    <string name="about_description" formatted="false">대부분의 앱은 태블릿을 그림 그리기 위한 보조 화면으로 만들어 줍니다. Slate는 그 반대예요. 안드로이드 태블릿을 PC에서 쓰는 화면 없는 펜 타블렛으로 바꿔 줍니다.\n\n왜냐고요? 몇 시간씩 화면을 내려다보며 구부정하게 그림을 그리는 건 영 편하지 않으니까요. 멀쩡한 태블릿이 있는데 굳이 펜 타블렛을 하나 더 사는 것도 좀 우습고요.\n\n그래서 Slate를 만들었습니다. 제가 겪던 불편함을 해결하려고 만든 무료 오픈 소스 도구예요. 다른 분들도 조금 더 편하게 그림을 그릴 수 있으면 좋겠습니다.</string>
+    <string name="mac_err_access" formatted="false">펜을 제어하려면 Slate에 손쉬운 사용 권한이 필요합니다. 설정 열기를 클릭해 Slate를 켠 다음, Slate를 종료했다가 다시 여세요.</string>
+    <string name="mac_btn_access" formatted="false">설정 열기</string>
+    <string name="mac_beta_note" formatted="false">Mac 지원은 베타 버전입니다. 문제는 프로젝트 페이지에서 신고할 수 있습니다.</string>
+    <string name="mac_gestures_note" formatted="false">Mac에서는 두 손가락으로 끌면 스크롤되고, 손가락을 오므리거나 벌리면 확대/축소됩니다. 돌려서 회전하기는 아직 지원되지 않습니다.</string>
+    <string name="web_btn" formatted="false">iPad (베타)</string>
+    <string name="web_title" formatted="false">iPad 사용</string>
+    <string name="web_step1" formatted="false">iPad를 이 PC와 같은 Wi-Fi에 연결하세요.</string>
+    <string name="web_step2" formatted="false">iPad의 Safari 또는 Chrome에서 이 주소를 여세요.</string>
+    <string name="web_step3" formatted="false">그런 다음 공유 › 홈 화면에 추가를 탭하면 다음부터 Slate가 전체 화면으로 열립니다.</string>
+    <string name="web_note" formatted="false">iPad 버전은 베타 버전입니다. Wi-Fi로 작동하며 Apple Pencil의 필압과 기울기를 지원합니다.</string>
+    <string name="web_wifioff" formatted="false">Wi-Fi 연결이 꺼져 있습니다. iPad를 사용하려면 기본 창에서 켜세요.</string>
+    <string name="web_noaddress" formatted="false">이 PC는 네트워크에 연결되어 있지 않습니다.</string>
+    <string name="webpad_connecting" formatted="false">PC에 연결하는 중…</string>
+    <string name="webpad_connected" formatted="false">{pc}에 연결됨</string>
+    <string name="webpad_wifioff" formatted="false">PC 앱에서 Wi-Fi 연결이 꺼져 있습니다. 켠 다음 다시 시도하세요.</string>
+    <string name="webpad_busy" formatted="false">PC가 다른 태블릿과 페어링하는 중입니다. 잠시 후 다시 시도하세요.</string>
+    <string name="webpad_install_title" formatted="false">Slate를 홈 화면에 추가</string>
+    <string name="webpad_install_body" formatted="false">공유를 탭한 다음 홈 화면에 추가를 탭하세요. Slate가 브라우저 도구 막대 없이 전체 화면으로 열립니다.</string>
+    <string name="webpad_install_later" formatted="false">나중에</string>
+    <string name="webpad_tip_autolock" formatted="false">그리는 동안 화면이 잠기지 않도록 설정 › 디스플레이 및 밝기에서 자동 잠금을 안 함으로 설정하세요.</string>
+    <string name="webpad_hint" formatted="false">Apple Pencil로 그리세요. 두 손가락으로 이동하고 확대/축소할 수 있습니다.</string>
+    <string name="webpad_disconnect" formatted="false">연결 해제</string>
+    <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+</resources>

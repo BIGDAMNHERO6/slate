@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="surf_status_a11y_charging" formatted="false">{net}で接続中。バッテリー残量 {n}%、充電中。</string>
+    <string name="surf_btn_custom_unnamed_a11y" formatted="false">ショートカットボタン {n}</string>
+    <string name="surf_status_usb" formatted="false">USB</string>
+    <string name="surf_status_wifi" formatted="false">Wi-Fi</string>
+    <string name="surf_status_reconnecting" formatted="false">再接続中…</string>
+    <string name="surf_battery" formatted="false">{n}%</string>
+    <string name="surf_status_a11y" formatted="false">{net}で接続中。バッテリー残量 {n}%。</string>
+    <string name="surf_monitor" formatted="false">モニター {n} · {ratio}</string>
+    <string name="surf_btn_undo_a11y" formatted="false">元に戻す</string>
+    <string name="surf_btn_redo_a11y" formatted="false">やり直す</string>
+    <string name="surf_btn_custom_a11y" formatted="false">{name}</string>
+    <string name="surf_btn_settings_a11y" formatted="false">設定</string>
+    <string name="surf_toast_touchmode" formatted="false">ペンが検出されません。タッチモードを有効にしました。筆圧は使用できません。</string>
+    <string name="surf_toast_penfound" formatted="false">ペンを検出しました。タッチ入力は無効です。</string>
+    <string name="net_usb" formatted="false">USB</string>
+    <string name="net_wifi" formatted="false">Wi-Fi</string>
+    <string name="conn_guide_safety" formatted="false">USBデバッグを有効にすると、接続先のPCからタブレットにアクセスできる範囲が広がります。信頼できるPCのみ許可してください。</string>
+    <string name="conn_title" formatted="false">PCに接続</string>
+    <string name="conn_subtitle" formatted="false">PCアプリを開くと、自動的に接続します。</string>
+    <string name="conn_usb_section" formatted="false">USBケーブル</string>
+    <string name="conn_usb_none_title" formatted="false">ケーブルが見つかりません</string>
+    <string name="conn_usb_none_body" formatted="false">USBケーブルでタブレットをPCに接続してください。Wi-Fiは不要です。</string>
+    <string name="conn_usb_none_badge" formatted="false">待機中</string>
+    <string name="conn_usb_waitingpc_title" formatted="false">ケーブル接続済み</string>
+    <string name="conn_usb_waitingpc_body" formatted="false">PCアプリを待機中…</string>
+    <string name="conn_usb_debugoff_title" formatted="false">USBデバッグがオフです</string>
+    <string name="conn_usb_debugoff_body" formatted="false">ケーブル接続にはUSBデバッグが必要です。右の手順に従ってください。</string>
+    <string name="conn_usb_allow_title" formatted="false">このPCを許可しますか？</string>
+    <string name="conn_usb_allow_body" formatted="false">続行するには、タブレットで［許可］をタップしてください。</string>
+    <string name="conn_wifi_section" formatted="false">このWi-Fiネットワーク</string>
+    <string name="conn_wifi_pc_windows" formatted="false">Windows · {ip}</string>
+    <string name="conn_wifi_pc_linux" formatted="false">Linux · {ip}</string>
+    <string name="conn_wifi_pc_paired" formatted="false">ペアリング済み</string>
+    <string name="conn_wifi_btn_connect" formatted="false">接続</string>
+    <string name="conn_wifi_searching" formatted="false">PCを検索中…</string>
+    <string name="conn_wifi_none" formatted="false">PCが見つかりません。</string>
+    <string name="conn_wifi_off" formatted="false">Wi-Fiがオフです。USBケーブルでも接続できます。</string>
+    <string name="conn_wifi_help" formatted="false">PCが表示されない場合は、WindowsのプライベートネットワークでファイアウォールがPCアプリを許可しているか確認してください。</string>
+    <string name="conn_guide_title" formatted="false">USB接続は初めてですか？</string>
+    <string name="conn_guide_subtitle" formatted="false">USB接続の初期設定は一度だけ必要です。</string>
+    <string name="conn_guide_step1" formatted="false">Settings › About tablet › Software information を開き、Build number を7回タップします。</string>
+    <string name="conn_guide_step2" formatted="false">Settings に戻り、Developer options を開いて USB debugging をオンにします。</string>
+    <string name="conn_guide_step3" formatted="false">タブレットをPCに接続し、表示された画面で Allow をタップします。</string>
+    <string name="conn_guide_step4" formatted="false">PCアプリが起動していることを確認してください。タブレットが自動接続されます。</string>
+    <string name="conn_guide_otherbrands" formatted="false">他のタブレットでは、Build number は通常 Settings › About tablet にあります。</string>
+    <string name="pair_title" formatted="false">{pc}とペアリング中</string>
+    <string name="pair_code" formatted="false">{code}</string>
+    <string name="pair_body" formatted="false">このコードがPCに表示されたものと一致することを確認し、PC側で Confirm をクリックしてください。</string>
+    <string name="pair_btn_cancel" formatted="false">キャンセル</string>
+    <string name="pair_err_timeout" formatted="false">ペアリングがタイムアウトしました。もう一度お試しください。</string>
+    <string name="pair_err_declined" formatted="false">ペアリングが拒否されました。</string>
+    <string name="pair_err_unreachable" formatted="false">{pc}に接続できません。PCアプリが起動しており、両方の機器が同じWi-Fiに接続されているか確認してください。</string>
+    <string name="conn_lost" formatted="false">接続が切れました。再接続中…</string>
+    <string name="conn_failed" formatted="false">再接続できませんでした。USBケーブルまたはWi-Fi接続を確認してください。</string>
+    <string name="conn_btn_retry" formatted="false">再試行</string>
+    <string name="set_language_label" formatted="false">言語</string>
+    <string name="set_language_system" formatted="false">システムの設定に従う</string>
+    <string name="set_title" formatted="false">設定</string>
+    <string name="set_back_a11y" formatted="false">描画面に戻る</string>
+    <string name="set_status_connected" formatted="false">{net}で{pc}に接続中</string>
+    <string name="set_status_disconnected" formatted="false">未接続</string>
+    <string name="set_input_section" formatted="false">入力</string>
+    <string name="set_mode_label" formatted="false">モード</string>
+    <string name="set_mode_auto" formatted="false">自動</string>
+    <string name="set_mode_pen" formatted="false">ペンのみ</string>
+    <string name="set_mode_touch" formatted="false">タッチ</string>
+    <string name="set_mode_auto_hint" formatted="false">ペンが使える場合はペンを優先します。ペンで描画中はタッチ入力を無視します。</string>
+    <string name="set_mode_pen_hint" formatted="false">ペン入力のみ受け付けます。タッチ入力は無視します。</string>
+    <string name="set_mode_touch_hint" formatted="false">指1本で描画します。筆圧には対応しません。</string>
+    <string name="set_penbtn_samsung_tip" formatted="false">ボタンを押すと Air command が開く場合は、Settings › Advanced features › S Pen でオフにしてください。</string>
+    <string name="set_gestures_section" formatted="false">ジェスチャー</string>
+    <string name="set_gestures_label" formatted="false">2本指ジェスチャー</string>
+    <string name="set_gestures_hint" formatted="false">ピンチで拡大・縮小、ひねって回転、ドラッグで移動。ペン使用中は無効になります。</string>
+    <string name="set_rings_label" formatted="false">指のリングを表示</string>
+    <string name="set_rings_hint" formatted="false">ジェスチャー中、指の下に薄い光を表示します。</string>
+    <string name="set_screen_section" formatted="false">画面</string>
+    <string name="set_bright_label" formatted="false">描画中の明るさ</string>
+    <string name="set_bright_value" formatted="false">{n}%</string>
+    <string name="set_bright_hint" formatted="false">描画中は指定した明るさを保ち、画面がロックされないようにします。</string>
+    <string name="set_buttons_section" formatted="false">ボタン</string>
+    <string name="set_buttons_position" formatted="false">位置</string>
+    <string name="set_buttons_top" formatted="false">上</string>
+    <string name="set_buttons_left" formatted="false">左</string>
+    <string name="set_buttons_right" formatted="false">右</string>
+    <string name="set_slot_undo" formatted="false">元に戻す</string>
+    <string name="set_slot_redo" formatted="false">やり直す</string>
+    <string name="set_slot_empty" formatted="false">空のスロット</string>
+    <string name="set_slot_setshortcut" formatted="false">ショートカットを設定</string>
+    <string name="set_slot_toggle_a11y" formatted="false">ボタン {n} を表示</string>
+    <string name="set_footer_about" formatted="false">Slate {version} · made by Sam · GPL-3.0</string>
+    <string name="set_footer_hand" formatted="false">手を置けるよう下端は空けてあります</string>
+    <string name="set_paired_label" formatted="false">ペアリング済みPC</string>
+    <string name="set_paired_forget" formatted="false">このPCの登録を解除</string>
+    <string name="set_paired_forget_confirm" formatted="false">{pc}の登録を解除しますか？Wi-Fi接続には再度ペアリングが必要です。</string>
+    <string name="set_paired_forget_yes" formatted="false">登録を解除</string>
+    <string name="set_paired_forget_no" formatted="false">キャンセル</string>
+    <string name="sc_icon_label" formatted="false">アイコン</string>
+    <string name="sc_icon_help" formatted="false">ボタンに表示されます。</string>
+    <string name="sc_icon_choose_a11y" formatted="false">アイコンを選択：{icon}</string>
+    <string name="sc_name_label" formatted="false">名前（任意）</string>
+    <string name="sc_name_hint" formatted="false">例：スポイト</string>
+    <string name="sc_name_help" formatted="false">スクリーンリーダーで読み上げられます。ボタンには表示されません。</string>
+    <string name="key_ctrl" formatted="false">Ctrl</string>
+    <string name="key_shift" formatted="false">Shift</string>
+    <string name="key_alt" formatted="false">Alt</string>
+    <string name="sc_title" formatted="false">ショートカットを設定</string>
+    <string name="sc_keys_label" formatted="false">キー</string>
+    <string name="sc_keys_mod_ctrl" formatted="false">Ctrl</string>
+    <string name="sc_keys_mod_shift" formatted="false">Shift</string>
+    <string name="sc_keys_mod_alt" formatted="false">Alt</string>
+    <string name="sc_keys_key" formatted="false">キー</string>
+    <string name="sc_keys_key_hint" formatted="false">例：B</string>
+    <string name="sc_preview" formatted="false">ショートカット：{keys}</string>
+    <string name="sc_btn_save" formatted="false">保存</string>
+    <string name="sc_btn_clear" formatted="false">スロットをクリア</string>
+    <string name="sc_btn_cancel" formatted="false">キャンセル</string>
+    <string name="win_status_connected_detail_charging" formatted="false">{device} · {net} · {ms} ms · バッテリー {n}%、充電中</string>
+    <string name="tray_menu_monitor_item_main" formatted="false">モニター {n}（メイン）· {w} × {h}</string>
+    <string name="win_monitor_line_main" formatted="false">モニター {n} · {w} × {h} · メインディスプレイ</string>
+    <string name="test_delay_value" formatted="false">{ms} ms · {net}</string>
+    <string name="win_language_label" formatted="false">言語</string>
+    <string name="win_language_system" formatted="false">システムの設定に従う</string>
+    <string name="tray_tip_connected" formatted="false">Slate: 接続済み（{net}）</string>
+    <string name="tray_tip_waiting" formatted="false">Slate: タブレットを待機中</string>
+    <string name="tray_tip_reconnecting" formatted="false">Slate: 再接続中…</string>
+    <string name="tray_menu_open" formatted="false">開く</string>
+    <string name="tray_menu_monitor" formatted="false">ペンの操作対象</string>
+    <string name="tray_menu_monitor_item" formatted="false">モニター {n} · {w} × {h}</string>
+    <string name="tray_menu_startup" formatted="false">Windows起動時に開始</string>
+    <string name="tray_menu_quit" formatted="false">終了</string>
+    <string name="tray_firstclose" formatted="false">アプリは通知領域で動作を続けます。終了するにはアイコンを右クリックしてください。</string>
+    <string name="win_title" formatted="false">Slate</string>
+    <string name="win_min_a11y" formatted="false">通知領域に最小化</string>
+    <string name="win_close_a11y" formatted="false">ウィンドウを閉じる（通知領域で動作を継続）</string>
+    <string name="win_status_connected" formatted="false">接続中</string>
+    <string name="win_status_connected_detail" formatted="false">{device} · {net} · {ms} ms · バッテリー {n}%</string>
+    <string name="win_status_waiting" formatted="false">タブレットを待機中</string>
+    <string name="win_status_waiting_detail" formatted="false">タブレットでアプリを開き、USBまたはWi-Fiで接続してください。</string>
+    <string name="win_status_reconnecting" formatted="false">再接続中…</string>
+    <string name="win_monitor_section" formatted="false">ペンの操作対象</string>
+    <string name="win_monitor_main" formatted="false">メイン</string>
+    <string name="win_monitor_line" formatted="false">モニター {n} · {w} × {h}</string>
+    <string name="win_monitor_tile_a11y" formatted="false">モニター {n}、{w} × {h}</string>
+    <string name="win_toggle_startup" formatted="false">Windows起動時に開始</string>
+    <string name="win_toggle_wifi" formatted="false">Wi-Fi接続を許可</string>
+    <string name="win_toggle_usb" formatted="false">USB接続を許可</string>
+    <string name="win_btn_paired" formatted="false">ペアリング済みタブレット</string>
+    <string name="win_footer_version" formatted="false">v{version} · made by Sam · GPL-3.0</string>
+    <string name="win_footer_tray" formatted="false">閉じても通知領域で動作を継続</string>
+    <string name="pcpair_title" formatted="false">{device}とペアリングしますか？</string>
+    <string name="pcpair_body" formatted="false">このコードがタブレットのコードと一致しているか確認してください。</string>
+    <string name="pcpair_code" formatted="false">{code}</string>
+    <string name="pcpair_btn_confirm" formatted="false">確認</string>
+    <string name="pcpair_btn_decline" formatted="false">拒否</string>
+    <string name="paired_title" formatted="false">ペアリング済みタブレット</string>
+    <string name="paired_row_detail" formatted="false">ペアリング日：{date}</string>
+    <string name="paired_btn_remove" formatted="false">削除</string>
+    <string name="paired_empty" formatted="false">ペアリング済みのタブレットはありません。</string>
+    <string name="test_pressure" formatted="false">筆圧</string>
+    <string name="test_hover" formatted="false">ホバー</string>
+    <string name="test_hover_in" formatted="false">検出範囲内</string>
+    <string name="test_hover_out" formatted="false">検出範囲外</string>
+    <string name="test_hover_touching" formatted="false">接触中</string>
+    <string name="test_tilt" formatted="false">傾き</string>
+    <string name="test_tilt_none" formatted="false">情報なし</string>
+    <string name="test_button" formatted="false">サイドボタン</string>
+    <string name="test_button_pressed" formatted="false">押下中</string>
+    <string name="test_button_notpressed" formatted="false">押されていません</string>
+    <string name="test_position" formatted="false">位置</string>
+    <string name="test_touch" formatted="false">ジェスチャー</string>
+    <string name="test_touch_active" formatted="false">{n, plural, other {# 本の指}}</string>
+    <string name="test_touch_none" formatted="false">なし</string>
+    <string name="test_touch_blocked" formatted="false">無視（ペン使用中）</string>
+    <string name="test_delay" formatted="false">ネットワーク遅延</string>
+    <string name="notif_battery_title" formatted="false">タブレットのバッテリー残量：{n}%</string>
+    <string name="notif_battery_body" formatted="false">{device}を充電器に接続してください。描画中にUSBから充電できる場合もあります。</string>
+    <string name="err_oldwindows" formatted="false">ペン入力には Windows 10 (October 2018 Update) 以降が必要です。</string>
+    <string name="err_adbmissing" formatted="false">USB 接続に必要なファイルがありません。Slate を再インストールしてください。</string>
+    <string name="err_port" formatted="false">接続ポート {port} は別のアプリが使用しています。そのアプリを閉じるかPCを再起動してください。</string>
+    <string name="err_usbdriver" formatted="false">WindowsがUSB経由でタブレットと通信できません。メーカーのUSBドライバーをインストールして再試行してください。</string>
+    <string name="linux_title" formatted="false">Slate (ベータ版)</string>
+    <string name="linux_toggle_startup" formatted="false">ログイン時に起動</string>
+    <string name="linux_err_uinput" formatted="false">仮想ペンの作成には権限が必要です。付属の設定スクリプトを実行し、一度ログアウトして再ログインしてください。</string>
+    <string name="linux_monitor_note" formatted="false">一部のLinuxデスクトップでは、選択に関係なくペン入力がすべてのモニターにまたがる場合があります。</string>
+    <string name="linux_beta_note" formatted="false">Linux対応はベータ版です。問題はプロジェクトページから報告できます。</string>
+    <string name="icon_undo" formatted="false">元に戻す</string>
+    <string name="icon_redo" formatted="false">やり直す</string>
+    <string name="icon_brush" formatted="false">ブラシ</string>
+    <string name="icon_pencil" formatted="false">鉛筆</string>
+    <string name="icon_eraser" formatted="false">消しゴム</string>
+    <string name="icon_eyedropper" formatted="false">スポイト</string>
+    <string name="icon_bucket" formatted="false">塗りつぶし</string>
+    <string name="icon_hand" formatted="false">キャンバスを移動</string>
+    <string name="icon_zoomin" formatted="false">拡大</string>
+    <string name="icon_zoomout" formatted="false">縮小</string>
+    <string name="icon_rotate" formatted="false">回転</string>
+    <string name="icon_flip" formatted="false">反転</string>
+    <string name="icon_layers" formatted="false">レイヤー</string>
+    <string name="icon_select" formatted="false">選択</string>
+    <string name="icon_lasso" formatted="false">投げ縄</string>
+    <string name="icon_move" formatted="false">移動</string>
+    <string name="icon_transform" formatted="false">変形</string>
+    <string name="icon_save" formatted="false">保存</string>
+    <string name="icon_sizeup" formatted="false">ブラシを大きく</string>
+    <string name="icon_sizedown" formatted="false">ブラシを小さく</string>
+    <string name="icon_swap" formatted="false">色を入れ替え</string>
+    <string name="icon_play" formatted="false">再生</string>
+    <string name="icon_star" formatted="false">星</string>
+    <string name="pset_title" formatted="false">ペン設定</string>
+    <string name="pset_global_title" formatted="false">共通の初期設定</string>
+    <string name="pset_global_sub" formatted="false">個別の設定がないアプリに適用</string>
+    <string name="pset_app_sub" formatted="false">{app}が前面にあるとき自動で適用</string>
+    <string name="pset_global_tile_a11y" formatted="false">共通の初期設定</string>
+    <string name="pset_tab_pressure" formatted="false">筆圧</string>
+    <string name="pset_tab_buttons" formatted="false">ボタン</string>
+    <string name="pset_reset" formatted="false">リセット</string>
+    <string name="pset_add" formatted="false">アプリを追加</string>
+    <string name="pset_add_body" formatted="false">最初は共通設定がコピーされます。</string>
+    <string name="pset_add_cancel" formatted="false">キャンセル</string>
+    <string name="pset_remove" formatted="false">アプリを削除</string>
+    <string name="pset_remove_confirm" formatted="false">{app}を削除しますか？共通設定が再び適用されます。</string>
+    <string name="pset_remove_yes" formatted="false">削除</string>
+    <string name="pset_remove_no" formatted="false">キャンセル</string>
+    <string name="pset_axis_high" formatted="false">高</string>
+    <string name="pset_axis_output" formatted="false">出力</string>
+    <string name="pset_axis_low" formatted="false">低</string>
+    <string name="pset_min" formatted="false">最小</string>
+    <string name="pset_max" formatted="false">最大</string>
+    <string name="pset_curve_a11y" formatted="false">筆圧カーブ。3つの点をドラッグして調整します。</string>
+    <string name="pset_feel_soft" formatted="false">軽い</string>
+    <string name="pset_feel_pressure" formatted="false">筆圧</string>
+    <string name="pset_feel_heavy" formatted="false">重い</string>
+    <string name="pset_feel_a11y" formatted="false">筆圧の感触を軽い～重いの範囲で調整</string>
+    <string name="pset_feel_label_soft" formatted="false">軽い筆圧</string>
+    <string name="pset_feel_label_medium" formatted="false">中くらいの筆圧</string>
+    <string name="pset_feel_label_heavy" formatted="false">強い筆圧</string>
+    <string name="pset_preview" formatted="false">プレビュー</string>
+    <string name="pset_pressure" formatted="false">筆圧 {n}%</string>
+    <string name="pset_clear_a11y" formatted="false">プレビューを消去</string>
+    <string name="pset_penbtn_section" formatted="false">ペンボタン</string>
+    <string name="pset_penbtn_right" formatted="false">右クリック</string>
+    <string name="pset_penbtn_eraser" formatted="false">消しゴム（長押し）</string>
+    <string name="pset_penbtn_shortcut" formatted="false">ショートカット</string>
+    <string name="pset_penbtn_off" formatted="false">オフ</string>
+    <string name="pset_penbtn_hold" formatted="false">長押しで{keys}を送信</string>
+    <string name="pset_penbtn_set" formatted="false">ショートカットを変更</string>
+    <string name="pset_buttons_section" formatted="false">タブレットのボタン</string>
+    <string name="pset_buttons_note" formatted="false">位置はタブレット側で設定</string>
+    <string name="pset_using" formatted="false">使用中：{profile}</string>
+    <string name="win_btn_pensettings" formatted="false">ペン設定</string>
+    <string name="win_btn_log" formatted="false">ログ</string>
+    <string name="win_btn_about" formatted="false">このアプリについて</string>
+    <string name="tray_menu_pensettings" formatted="false">ペン設定</string>
+    <string name="win_status_background" formatted="false">接続中 · タブレットアプリはバックグラウンド</string>
+    <string name="win_status_nodata" formatted="false">ペンのデータが届かなくなりました。再接続中…</string>
+    <string name="win_address" formatted="false">このPCのアドレス：{ip}</string>
+    <string name="win_address_a11y" formatted="false">アドレスをコピー</string>
+    <string name="log_title" formatted="false">ログ</string>
+    <string name="log_copy" formatted="false">コピー</string>
+    <string name="log_copied" formatted="false">コピーしました</string>
+    <string name="log_save" formatted="false">保存…</string>
+    <string name="log_clear" formatted="false">消去</string>
+    <string name="log_empty" formatted="false">ログはまだありません。</string>
+    <string name="log_source_pc" formatted="false">PC</string>
+    <string name="log_source_tablet" formatted="false">タブレット</string>
+    <string name="about_title" formatted="false">Slate について</string>
+    <string name="about_version" formatted="false">バージョン {version}</string>
+    <string name="about_license" formatted="false">GPL-3.0で公開されている無料のオープンソースソフトウェア</string>
+    <string name="about_credits" formatted="false">クレジット</string>
+    <string name="about_credit_fonts" formatted="false">Roboto・Noto Sansフォント — SIL Open Font License 1.1</string>
+    <string name="about_credit_icons" formatted="false">Tabler Icons — MIT License</string>
+    <string name="about_credit_adb" formatted="false">Android Debug Bridge (adb) — Apache License 2.0</string>
+    <string name="about_credit_appicons" formatted="false">ペン設定に表示されるアプリアイコンは各開発元のもので、PCにインストールされたアプリから取得しています。</string>
+    <string name="about_licenses" formatted="false">ライセンスを表示</string>
+    <string name="about_update_check" formatted="false">更新を確認</string>
+    <string name="about_update_soon" formatted="false">リリース後に利用できます</string>
+    <string name="about_update_checking" formatted="false">確認中…</string>
+    <string name="about_update_latest" formatted="false">最新バージョンです。</string>
+    <string name="about_update_available" formatted="false">バージョン {version} が利用できます。</string>
+    <string name="about_update_download" formatted="false">ダウンロード</string>
+    <string name="about_update_failed" formatted="false">更新を確認できませんでした。後でもう一度お試しください。</string>
+    <string name="about_update_auto" formatted="false">週に1回、自動で更新を確認</string>
+    <string name="set_idle_label" formatted="false">操作していないときに暗くする</string>
+    <string name="set_idle_minutes" formatted="false">{n, plural, other {# 分}}</string>
+    <string name="set_idle_never" formatted="false">しない</string>
+    <string name="set_idle_hint" formatted="false">しばらく操作しないと画面が暗くなります。タッチすると元に戻ります。接続は維持されます。</string>
+    <string name="set_rotate_label" formatted="false">180°回転</string>
+    <string name="set_rotate_hint" formatted="false">タブレットを逆向きに使う場合は、画面を回転できます。</string>
+    <string name="set_about" formatted="false">このアプリについて</string>
+    <string name="set_log" formatted="false">ログ</string>
+    <string name="set_buttons_pcnote" formatted="false">これらのボタンのショートカットは、PCアプリの「ペン設定 › ボタン」でアプリごとに設定します。</string>
+    <string name="bg_title" formatted="false">バックグラウンドで動作を続ける</string>
+    <string name="bg_body" formatted="false">アプリを最小化したり画面をロックしたりしても接続を保つには、バッテリー使用を「制限なし」にしてください。</string>
+    <string name="bg_open" formatted="false">バッテリー設定を開く</string>
+    <string name="bg_later" formatted="false">後で</string>
+    <string name="notif_channel" formatted="false">接続</string>
+    <string name="notif_connected" formatted="false">{net}で{pc}に接続中</string>
+    <string name="notif_waiting" formatted="false">PCを待機中</string>
+    <string name="notif_disconnect" formatted="false">切断</string>
+    <string name="conn_manual_link" formatted="false">PCのアドレスを入力</string>
+    <string name="conn_manual_title" formatted="false">アドレスで接続</string>
+    <string name="conn_manual_label" formatted="false">PCのアドレス</string>
+    <string name="conn_manual_hint" formatted="false">例：192.168.1.24</string>
+    <string name="conn_manual_help" formatted="false">PCアプリのウィンドウで確認できます。</string>
+    <string name="conn_manual_connect" formatted="false">接続</string>
+    <string name="conn_manual_cancel" formatted="false">キャンセル</string>
+    <string name="conn_wifi_hotspot" formatted="false">Wi-Fiがない場合は、スマートフォンかPCでホットスポットをオンにして、両方の端末を接続してください。</string>
+    <string name="pset_add_search" formatted="false">アプリを検索</string>
+    <string name="pset_add_browse" formatted="false">参照…</string>
+    <string name="pset_add_nomatch" formatted="false">一致するアプリがありません。「参照」からプログラムファイルを選択してください。</string>
+    <string name="pset_add_filetype" formatted="false">プログラム</string>
+    <string name="about_tagline" formatted="false">もっとシンプルに描こう</string>
+    <string name="set_appearance_label" formatted="false">外観</string>
+    <string name="set_appearance_system" formatted="false">システム設定</string>
+    <string name="set_appearance_light" formatted="false">ライト</string>
+    <string name="set_appearance_dark" formatted="false">ダーク</string>
+    <string name="set_appearance_hint" formatted="false">「システム設定」はタブレットのライト／ダーク設定に従います。描画エリアは常に暗いままです。</string>
+    <string name="pset_curve_hint" formatted="false">曲線をクリックすると点を追加できます。点をグラフの外へドラッグすると削除できます。</string>
+    <string name="pset_add_has" formatted="false">設定あり</string>
+    <string name="sc_keys_press" formatted="false">キーを押してください…</string>
+    <string name="about_description" formatted="false">多くのアプリは、タブレットをお絵描き用のサブディスプレイにします。でも Slate はその逆。Android タブレットを、PC で使える画面のないペンタブレットに変えます。\n\nなぜかって？ 何時間も画面をのぞき込むような姿勢で描き続けるのは、正直しんどいからです。それに、ちゃんと使えるタブレットが手元にあるのに、わざわざ別のペンタブを買うのも、ちょっとばかばかしいですよね。\n\nそんなわけで Slate を作りました。自分の困りごとを解決するために作った、無料のオープンソースツールです。ほかの人にとっても、少しでも描きやすくなればうれしいです。</string>
+    <string name="mac_err_access" formatted="false">ペンを操作するには、Slate にアクセシビリティの許可が必要です。「設定を開く」をクリックして Slate をオンにし、Slate を終了してから開き直してください。</string>
+    <string name="mac_btn_access" formatted="false">設定を開く</string>
+    <string name="mac_beta_note" formatted="false">Mac対応はベータ版です。問題はプロジェクトページから報告できます。</string>
+    <string name="mac_gestures_note" formatted="false">Mac では、2本指のドラッグでスクロール、ピンチでズームします。ひねって回転する操作はまだ使えません。</string>
+    <string name="web_btn" formatted="false">iPad（ベータ版）</string>
+    <string name="web_title" formatted="false">iPad を使う</string>
+    <string name="web_step1" formatted="false">iPad をこのPCと同じWi-Fiに接続します。</string>
+    <string name="web_step2" formatted="false">iPad の Safari または Chrome で、このアドレスを開きます。</string>
+    <string name="web_step3" formatted="false">次に「共有」›「ホーム画面に追加」をタップすると、次回から Slate が全画面で開きます。</string>
+    <string name="web_note" formatted="false">iPad 版はベータ版です。Wi-Fi で動作し、Apple Pencil の筆圧と傾きに対応しています。</string>
+    <string name="web_wifioff" formatted="false">Wi-Fi接続がオフになっています。iPad を使うには、メイン画面でオンにしてください。</string>
+    <string name="web_noaddress" formatted="false">このPCはネットワークに接続されていません。</string>
+    <string name="webpad_connecting" formatted="false">PCに接続しています…</string>
+    <string name="webpad_connected" formatted="false">{pc} に接続しました</string>
+    <string name="webpad_wifioff" formatted="false">PCアプリでWi-Fi接続がオフになっています。オンにしてから、もう一度お試しください。</string>
+    <string name="webpad_busy" formatted="false">PCは別のタブレットとペアリング中です。しばらくしてから、もう一度お試しください。</string>
+    <string name="webpad_install_title" formatted="false">Slate をホーム画面に追加</string>
+    <string name="webpad_install_body" formatted="false">「共有」をタップしてから「ホーム画面に追加」をタップします。Slate がブラウザのツールバーなしの全画面で開きます。</string>
+    <string name="webpad_install_later" formatted="false">今はしない</string>
+    <string name="webpad_tip_autolock" formatted="false">描画中に画面がロックされないよう、「設定」›「画面表示と明るさ」で「自動ロック」を「なし」にしてください。</string>
+    <string name="webpad_hint" formatted="false">Apple Pencil で描きます。2本指で移動とズームができます。</string>
+    <string name="webpad_disconnect" formatted="false">接続を解除</string>
+    <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+</resources>

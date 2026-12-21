@@ -1,0 +1,1 @@
+undo,redo,brush,pencil,eraser,eyedropper,bucket,hand,zoomin,zoomout,rotate,flip,layers,select,lasso,move,transform,save,sizeup,sizedown,swap,play,star

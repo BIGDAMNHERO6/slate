@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="surf_status_a11y_charging" formatted="false">Connesso tramite {net}. Batteria al {n}%, in carica.</string>
+    <string name="surf_btn_custom_unnamed_a11y" formatted="false">Pulsante scorciatoia {n}</string>
+    <string name="surf_status_usb" formatted="false">USB</string>
+    <string name="surf_status_wifi" formatted="false">Wi-Fi</string>
+    <string name="surf_status_reconnecting" formatted="false">Riconnessione…</string>
+    <string name="surf_battery" formatted="false">{n}%</string>
+    <string name="surf_status_a11y" formatted="false">Connesso tramite {net}. Batteria al {n}%.</string>
+    <string name="surf_monitor" formatted="false">Monitor {n} · {ratio}</string>
+    <string name="surf_btn_undo_a11y" formatted="false">Annulla</string>
+    <string name="surf_btn_redo_a11y" formatted="false">Ripristina</string>
+    <string name="surf_btn_custom_a11y" formatted="false">{name}</string>
+    <string name="surf_btn_settings_a11y" formatted="false">Impostazioni</string>
+    <string name="surf_toast_touchmode" formatted="false">Nessuna penna rilevata. La modalità tocco è attiva, senza sensibilità alla pressione.</string>
+    <string name="surf_toast_penfound" formatted="false">Penna rilevata. L\'input tocco è disattivato.</string>
+    <string name="net_usb" formatted="false">USB</string>
+    <string name="net_wifi" formatted="false">Wi-Fi</string>
+    <string name="conn_guide_safety" formatted="false">Il debug USB concede al PC collegato un accesso più ampio al tablet. Autorizza solo PC di cui ti fidi.</string>
+    <string name="conn_title" formatted="false">Connetti al PC</string>
+    <string name="conn_subtitle" formatted="false">Apri l\'app sul PC per connetterti automaticamente.</string>
+    <string name="conn_usb_section" formatted="false">Cavo USB</string>
+    <string name="conn_usb_none_title" formatted="false">Nessun cavo rilevato</string>
+    <string name="conn_usb_none_body" formatted="false">Collega il tablet al PC con un cavo USB. Non serve il Wi-Fi.</string>
+    <string name="conn_usb_none_badge" formatted="false">In attesa</string>
+    <string name="conn_usb_waitingpc_title" formatted="false">Cavo collegato</string>
+    <string name="conn_usb_waitingpc_body" formatted="false">In attesa dell\'app sul PC…</string>
+    <string name="conn_usb_debugoff_title" formatted="false">Debug USB disattivato</string>
+    <string name="conn_usb_debugoff_body" formatted="false">Attiva il debug USB per collegarti via cavo. Segui i passaggi a destra.</string>
+    <string name="conn_usb_allow_title" formatted="false">Consentire questo PC?</string>
+    <string name="conn_usb_allow_body" formatted="false">Tocca Consenti sul tablet per continuare.</string>
+    <string name="conn_wifi_section" formatted="false">Su questa rete Wi-Fi</string>
+    <string name="conn_wifi_pc_windows" formatted="false">Windows · {ip}</string>
+    <string name="conn_wifi_pc_linux" formatted="false">Linux · {ip}</string>
+    <string name="conn_wifi_pc_paired" formatted="false">Associato</string>
+    <string name="conn_wifi_btn_connect" formatted="false">Connetti</string>
+    <string name="conn_wifi_searching" formatted="false">Ricerca dei PC…</string>
+    <string name="conn_wifi_none" formatted="false">Nessun PC trovato.</string>
+    <string name="conn_wifi_off" formatted="false">Il Wi-Fi è disattivato. Puoi comunque collegarti con un cavo USB.</string>
+    <string name="conn_wifi_help" formatted="false">Il PC non compare? Su Windows, verifica che il firewall consenta l\'app del PC sulle reti private.</string>
+    <string name="conn_guide_title" formatted="false">Prima connessione USB?</string>
+    <string name="conn_guide_subtitle" formatted="false">Configurazione iniziale delle connessioni USB.</string>
+    <string name="conn_guide_step1" formatted="false">Apri Settings › About tablet › Software information e tocca Build number 7 volte.</string>
+    <string name="conn_guide_step2" formatted="false">Torna in Settings, apri Developer options e attiva USB debugging.</string>
+    <string name="conn_guide_step3" formatted="false">Collega il tablet al PC e tocca Allow quando appare la richiesta.</string>
+    <string name="conn_guide_step4" formatted="false">Assicurati che l\'app del PC sia aperta. Il tablet dovrebbe connettersi automaticamente.</string>
+    <string name="conn_guide_otherbrands" formatted="false">Sugli altri tablet, Build number si trova di solito in Settings › About tablet.</string>
+    <string name="pair_title" formatted="false">Associazione con {pc}</string>
+    <string name="pair_code" formatted="false">{code}</string>
+    <string name="pair_body" formatted="false">Verifica che questo codice corrisponda a quello sul PC, poi fai clic su Confirm sul PC.</string>
+    <string name="pair_btn_cancel" formatted="false">Annulla</string>
+    <string name="pair_err_timeout" formatted="false">Tempo scaduto per l\'associazione. Riprova.</string>
+    <string name="pair_err_declined" formatted="false">Associazione rifiutata.</string>
+    <string name="pair_err_unreachable" formatted="false">Impossibile raggiungere {pc}. Verifica che l\'app del PC sia aperta e che i dispositivi siano sulla stessa rete Wi-Fi.</string>
+    <string name="conn_lost" formatted="false">Connessione persa. Riconnessione…</string>
+    <string name="conn_failed" formatted="false">Impossibile riconnettersi. Controlla il cavo USB o la connessione Wi-Fi.</string>
+    <string name="conn_btn_retry" formatted="false">Riprova</string>
+    <string name="set_language_label" formatted="false">Lingua</string>
+    <string name="set_language_system" formatted="false">Predefinita del sistema</string>
+    <string name="set_title" formatted="false">Impostazioni</string>
+    <string name="set_back_a11y" formatted="false">Torna all\'area di disegno</string>
+    <string name="set_status_connected" formatted="false">Connesso a {pc} tramite {net}</string>
+    <string name="set_status_disconnected" formatted="false">Non connesso</string>
+    <string name="set_input_section" formatted="false">Input</string>
+    <string name="set_mode_label" formatted="false">Modalità</string>
+    <string name="set_mode_auto" formatted="false">Automatica</string>
+    <string name="set_mode_pen" formatted="false">Solo penna</string>
+    <string name="set_mode_touch" formatted="false">Tocco</string>
+    <string name="set_mode_auto_hint" formatted="false">Usa la penna quando disponibile. I tocchi vengono ignorati mentre disegni con la penna.</string>
+    <string name="set_mode_pen_hint" formatted="false">Accetta solo la penna. I tocchi vengono ignorati.</string>
+    <string name="set_mode_touch_hint" formatted="false">Disegna con un dito, senza sensibilità alla pressione.</string>
+    <string name="set_penbtn_samsung_tip" formatted="false">Se premendo il pulsante si apre Air command, disattivalo in Settings › Advanced features › S Pen.</string>
+    <string name="set_gestures_section" formatted="false">Gesti</string>
+    <string name="set_gestures_label" formatted="false">Gesti con due dita</string>
+    <string name="set_gestures_hint" formatted="false">Pizzica per lo zoom, ruota per girare, trascina per spostare. Disattivati durante l\'uso della penna.</string>
+    <string name="set_rings_label" formatted="false">Mostra indicatori delle dita</string>
+    <string name="set_rings_hint" formatted="false">Un leggero alone sotto le dita durante un gesto.</string>
+    <string name="set_screen_section" formatted="false">Schermo</string>
+    <string name="set_bright_label" formatted="false">Luminosità durante il disegno</string>
+    <string name="set_bright_value" formatted="false">{n}%</string>
+    <string name="set_bright_hint" formatted="false">Mantiene la luminosità scelta e impedisce allo schermo di bloccarsi mentre disegni.</string>
+    <string name="set_buttons_section" formatted="false">Pulsanti</string>
+    <string name="set_buttons_position" formatted="false">Posizione</string>
+    <string name="set_buttons_top" formatted="false">In alto</string>
+    <string name="set_buttons_left" formatted="false">A sinistra</string>
+    <string name="set_buttons_right" formatted="false">A destra</string>
+    <string name="set_slot_undo" formatted="false">Annulla</string>
+    <string name="set_slot_redo" formatted="false">Ripristina</string>
+    <string name="set_slot_empty" formatted="false">Spazio vuoto</string>
+    <string name="set_slot_setshortcut" formatted="false">Imposta scorciatoia</string>
+    <string name="set_slot_toggle_a11y" formatted="false">Mostra pulsante {n}</string>
+    <string name="set_footer_about" formatted="false">Slate {version} · made by Sam · GPL-3.0</string>
+    <string name="set_footer_hand" formatted="false">Il bordo inferiore resta libero per la mano</string>
+    <string name="set_paired_label" formatted="false">PC associati</string>
+    <string name="set_paired_forget" formatted="false">Dimentica questo PC</string>
+    <string name="set_paired_forget_confirm" formatted="false">Dimenticare {pc}? Per connetterti via Wi-Fi dovrai associarlo di nuovo.</string>
+    <string name="set_paired_forget_yes" formatted="false">Dimentica</string>
+    <string name="set_paired_forget_no" formatted="false">Annulla</string>
+    <string name="sc_icon_label" formatted="false">Icona</string>
+    <string name="sc_icon_help" formatted="false">Mostrata sul pulsante.</string>
+    <string name="sc_icon_choose_a11y" formatted="false">Scegli icona: {icon}</string>
+    <string name="sc_name_label" formatted="false">Nome (facoltativo)</string>
+    <string name="sc_name_hint" formatted="false">Es. Contagocce</string>
+    <string name="sc_name_help" formatted="false">Viene letto dagli screen reader. Non compare sul pulsante.</string>
+    <string name="key_ctrl" formatted="false">Ctrl</string>
+    <string name="key_shift" formatted="false">Maiusc</string>
+    <string name="key_alt" formatted="false">Alt</string>
+    <string name="sc_title" formatted="false">Imposta scorciatoia</string>
+    <string name="sc_keys_label" formatted="false">Tasti</string>
+    <string name="sc_keys_mod_ctrl" formatted="false">Ctrl</string>
+    <string name="sc_keys_mod_shift" formatted="false">Shift</string>
+    <string name="sc_keys_mod_alt" formatted="false">Alt</string>
+    <string name="sc_keys_key" formatted="false">Tasto</string>
+    <string name="sc_keys_key_hint" formatted="false">es. B</string>
+    <string name="sc_preview" formatted="false">Scorciatoia: {keys}</string>
+    <string name="sc_btn_save" formatted="false">Salva</string>
+    <string name="sc_btn_clear" formatted="false">Svuota spazio</string>
+    <string name="sc_btn_cancel" formatted="false">Annulla</string>
+    <string name="win_status_connected_detail_charging" formatted="false">{device} · {net} · {ms} ms · Batteria {n}%, in carica</string>
+    <string name="tray_menu_monitor_item_main" formatted="false">Monitor {n} (principale) · {w} × {h}</string>
+    <string name="win_monitor_line_main" formatted="false">Monitor {n} · {w} × {h} · schermo principale</string>
+    <string name="test_delay_value" formatted="false">{ms} ms · {net}</string>
+    <string name="win_language_label" formatted="false">Lingua</string>
+    <string name="win_language_system" formatted="false">Predefinita del sistema</string>
+    <string name="tray_tip_connected" formatted="false">Slate: connesso ({net})</string>
+    <string name="tray_tip_waiting" formatted="false">Slate: in attesa del tablet</string>
+    <string name="tray_tip_reconnecting" formatted="false">Slate: riconnessione…</string>
+    <string name="tray_menu_open" formatted="false">Apri</string>
+    <string name="tray_menu_monitor" formatted="false">La penna disegna su</string>
+    <string name="tray_menu_monitor_item" formatted="false">Monitor {n} · {w} × {h}</string>
+    <string name="tray_menu_startup" formatted="false">Avvia con Windows</string>
+    <string name="tray_menu_quit" formatted="false">Esci</string>
+    <string name="tray_firstclose" formatted="false">L\'app continua a funzionare nell\'area di notifica. Fai clic destro sull\'icona per uscire.</string>
+    <string name="win_title" formatted="false">Slate</string>
+    <string name="win_min_a11y" formatted="false">Riduci nell\'area di notifica</string>
+    <string name="win_close_a11y" formatted="false">Chiudi finestra (resta nell\'area di notifica)</string>
+    <string name="win_status_connected" formatted="false">Connesso</string>
+    <string name="win_status_connected_detail" formatted="false">{device} · {net} · {ms} ms · Batteria {n}%</string>
+    <string name="win_status_waiting" formatted="false">In attesa del tablet</string>
+    <string name="win_status_waiting_detail" formatted="false">Apri l\'app sul tablet e collegati via USB o Wi-Fi.</string>
+    <string name="win_status_reconnecting" formatted="false">Riconnessione…</string>
+    <string name="win_monitor_section" formatted="false">La penna disegna su</string>
+    <string name="win_monitor_main" formatted="false">Principale</string>
+    <string name="win_monitor_line" formatted="false">Monitor {n} · {w} × {h}</string>
+    <string name="win_monitor_tile_a11y" formatted="false">Monitor {n}, {w} × {h}</string>
+    <string name="win_toggle_startup" formatted="false">Avvia con Windows</string>
+    <string name="win_toggle_wifi" formatted="false">Consenti connessioni Wi-Fi</string>
+    <string name="win_toggle_usb" formatted="false">Consenti connessioni USB</string>
+    <string name="win_btn_paired" formatted="false">Tablet associati</string>
+    <string name="win_footer_version" formatted="false">v{version} · made by Sam · GPL-3.0</string>
+    <string name="win_footer_tray" formatted="false">Resta attiva nell\'area di notifica alla chiusura</string>
+    <string name="pcpair_title" formatted="false">Associare {device}?</string>
+    <string name="pcpair_body" formatted="false">Verifica che questo codice corrisponda a quello sul tablet.</string>
+    <string name="pcpair_code" formatted="false">{code}</string>
+    <string name="pcpair_btn_confirm" formatted="false">Conferma</string>
+    <string name="pcpair_btn_decline" formatted="false">Rifiuta</string>
+    <string name="paired_title" formatted="false">Tablet associati</string>
+    <string name="paired_row_detail" formatted="false">Associato il {date}</string>
+    <string name="paired_btn_remove" formatted="false">Rimuovi</string>
+    <string name="paired_empty" formatted="false">Nessun tablet associato.</string>
+    <string name="test_pressure" formatted="false">Pressione</string>
+    <string name="test_hover" formatted="false">Rilevamento senza contatto</string>
+    <string name="test_hover_in" formatted="false">Nel raggio d\'azione</string>
+    <string name="test_hover_out" formatted="false">Fuori portata</string>
+    <string name="test_hover_touching" formatted="false">A contatto</string>
+    <string name="test_tilt" formatted="false">Inclinazione</string>
+    <string name="test_tilt_none" formatted="false">Non disponibile</string>
+    <string name="test_button" formatted="false">Pulsante laterale</string>
+    <string name="test_button_pressed" formatted="false">Premuto</string>
+    <string name="test_button_notpressed" formatted="false">Non premuto</string>
+    <string name="test_position" formatted="false">Posizione</string>
+    <string name="test_touch" formatted="false">Gesto</string>
+    <string name="test_touch_active" formatted="false">{n, plural, one {# dito} other {# dita}}</string>
+    <string name="test_touch_none" formatted="false">Nessuno</string>
+    <string name="test_touch_blocked" formatted="false">Ignorato (penna in uso)</string>
+    <string name="test_delay" formatted="false">Ritardo di rete</string>
+    <string name="notif_battery_title" formatted="false">Batteria del tablet al {n}%</string>
+    <string name="notif_battery_body" formatted="false">Collega {device} a un caricabatterie. Anche l\'USB potrebbe ricaricarlo mentre disegni.</string>
+    <string name="err_oldwindows" formatted="false">Per usare la penna, Slate richiede Windows 10 (October 2018 Update) o versioni successive.</string>
+    <string name="err_adbmissing" formatted="false">Manca un file necessario per la connessione USB. Reinstalla Slate.</string>
+    <string name="err_port" formatted="false">La porta {port} è usata da un\'altra app. Chiudila o riavvia il PC.</string>
+    <string name="err_usbdriver" formatted="false">Windows non riesce a comunicare con il tablet via USB. Installa il driver USB del produttore e riprova.</string>
+    <string name="linux_title" formatted="false">Slate (beta)</string>
+    <string name="linux_toggle_startup" formatted="false">Avvia all\'accesso</string>
+    <string name="linux_err_uinput" formatted="false">Serve l\'autorizzazione per creare una penna virtuale. Esegui lo script di configurazione incluso, poi esci dalla sessione e accedi di nuovo.</string>
+    <string name="linux_monitor_note" formatted="false">Su alcuni desktop Linux, l\'input penna può estendersi a tutti i monitor indipendentemente dalla scelta.</string>
+    <string name="linux_beta_note" formatted="false">Il supporto Linux è in beta. Puoi segnalare problemi nella pagina del progetto.</string>
+    <string name="icon_undo" formatted="false">Annulla</string>
+    <string name="icon_redo" formatted="false">Ripristina</string>
+    <string name="icon_brush" formatted="false">Pennello</string>
+    <string name="icon_pencil" formatted="false">Matita</string>
+    <string name="icon_eraser" formatted="false">Gomma</string>
+    <string name="icon_eyedropper" formatted="false">Contagocce</string>
+    <string name="icon_bucket" formatted="false">Riempimento</string>
+    <string name="icon_hand" formatted="false">Sposta la tela</string>
+    <string name="icon_zoomin" formatted="false">Ingrandisci</string>
+    <string name="icon_zoomout" formatted="false">Riduci</string>
+    <string name="icon_rotate" formatted="false">Ruota</string>
+    <string name="icon_flip" formatted="false">Rifletti</string>
+    <string name="icon_layers" formatted="false">Livelli</string>
+    <string name="icon_select" formatted="false">Seleziona</string>
+    <string name="icon_lasso" formatted="false">Lazo</string>
+    <string name="icon_move" formatted="false">Sposta</string>
+    <string name="icon_transform" formatted="false">Trasforma</string>
+    <string name="icon_save" formatted="false">Salva</string>
+    <string name="icon_sizeup" formatted="false">Pennello più grande</string>
+    <string name="icon_sizedown" formatted="false">Pennello più piccolo</string>
+    <string name="icon_swap" formatted="false">Scambia colori</string>
+    <string name="icon_play" formatted="false">Riproduci</string>
+    <string name="icon_star" formatted="false">Stella</string>
+    <string name="pset_title" formatted="false">Impostazioni penna</string>
+    <string name="pset_global_title" formatted="false">Impostazioni globali predefinite</string>
+    <string name="pset_global_sub" formatted="false">Per le app senza impostazioni proprie</string>
+    <string name="pset_app_sub" formatted="false">Usate automaticamente quando {app} è in primo piano</string>
+    <string name="pset_global_tile_a11y" formatted="false">Impostazioni globali predefinite</string>
+    <string name="pset_tab_pressure" formatted="false">Pressione della penna</string>
+    <string name="pset_tab_buttons" formatted="false">Pulsanti</string>
+    <string name="pset_reset" formatted="false">Ripristina</string>
+    <string name="pset_add" formatted="false">Aggiungi app</string>
+    <string name="pset_add_body" formatted="false">Le impostazioni partono da una copia di quelle globali.</string>
+    <string name="pset_add_cancel" formatted="false">Annulla</string>
+    <string name="pset_remove" formatted="false">Rimuovi app</string>
+    <string name="pset_remove_confirm" formatted="false">Rimuovere {app}? Tornerà a usare le impostazioni globali.</string>
+    <string name="pset_remove_yes" formatted="false">Rimuovi</string>
+    <string name="pset_remove_no" formatted="false">Annulla</string>
+    <string name="pset_axis_high" formatted="false">Alta</string>
+    <string name="pset_axis_output" formatted="false">Output</string>
+    <string name="pset_axis_low" formatted="false">Bassa</string>
+    <string name="pset_min" formatted="false">Min</string>
+    <string name="pset_max" formatted="false">Max</string>
+    <string name="pset_curve_a11y" formatted="false">Curva di pressione. Trascina i tre punti per modificarla.</string>
+    <string name="pset_feel_soft" formatted="false">Leggera</string>
+    <string name="pset_feel_pressure" formatted="false">Pressione</string>
+    <string name="pset_feel_heavy" formatted="false">Forte</string>
+    <string name="pset_feel_a11y" formatted="false">Sensibilità alla pressione, da leggera a forte</string>
+    <string name="pset_feel_label_soft" formatted="false">Pressione leggera</string>
+    <string name="pset_feel_label_medium" formatted="false">Pressione media</string>
+    <string name="pset_feel_label_heavy" formatted="false">Pressione forte</string>
+    <string name="pset_preview" formatted="false">Anteprima</string>
+    <string name="pset_pressure" formatted="false">Pressione {n}%</string>
+    <string name="pset_clear_a11y" formatted="false">Cancella anteprima</string>
+    <string name="pset_penbtn_section" formatted="false">Pulsante della penna</string>
+    <string name="pset_penbtn_right" formatted="false">Clic destro</string>
+    <string name="pset_penbtn_eraser" formatted="false">Gomma (tieni premuto)</string>
+    <string name="pset_penbtn_shortcut" formatted="false">Scorciatoia</string>
+    <string name="pset_penbtn_off" formatted="false">Disattivato</string>
+    <string name="pset_penbtn_hold" formatted="false">Tieni premuto per inviare {keys}</string>
+    <string name="pset_penbtn_set" formatted="false">Cambia scorciatoia</string>
+    <string name="pset_buttons_section" formatted="false">Pulsanti del tablet</string>
+    <string name="pset_buttons_note" formatted="false">La posizione si imposta sul tablet</string>
+    <string name="pset_using" formatted="false">In uso: {profile}</string>
+    <string name="win_btn_pensettings" formatted="false">Impostazioni penna</string>
+    <string name="win_btn_log" formatted="false">Registro</string>
+    <string name="win_btn_about" formatted="false">Informazioni</string>
+    <string name="tray_menu_pensettings" formatted="false">Impostazioni penna</string>
+    <string name="win_status_background" formatted="false">Connesso · app del tablet in background</string>
+    <string name="win_status_nodata" formatted="false">I dati della penna non arrivano più. Riconnessione…</string>
+    <string name="win_address" formatted="false">Indirizzo di questo PC: {ip}</string>
+    <string name="win_address_a11y" formatted="false">Copia indirizzo</string>
+    <string name="log_title" formatted="false">Registro</string>
+    <string name="log_copy" formatted="false">Copia</string>
+    <string name="log_copied" formatted="false">Copiato</string>
+    <string name="log_save" formatted="false">Salva…</string>
+    <string name="log_clear" formatted="false">Cancella</string>
+    <string name="log_empty" formatted="false">Ancora nessuna voce nel registro.</string>
+    <string name="log_source_pc" formatted="false">PC</string>
+    <string name="log_source_tablet" formatted="false">Tablet</string>
+    <string name="about_title" formatted="false">Informazioni su Slate</string>
+    <string name="about_version" formatted="false">Versione {version}</string>
+    <string name="about_license" formatted="false">Gratuito e open source con licenza GPL-3.0</string>
+    <string name="about_credits" formatted="false">Riconoscimenti</string>
+    <string name="about_credit_fonts" formatted="false">Font Roboto e Noto Sans — SIL Open Font License 1.1</string>
+    <string name="about_credit_icons" formatted="false">Tabler Icons — MIT License</string>
+    <string name="about_credit_adb" formatted="false">Android Debug Bridge (adb) — Apache License 2.0</string>
+    <string name="about_credit_appicons" formatted="false">Le icone delle app in Impostazioni penna appartengono ai rispettivi autori e vengono lette dalle app installate sul PC.</string>
+    <string name="about_licenses" formatted="false">Visualizza licenze</string>
+    <string name="about_update_check" formatted="false">Controlla aggiornamenti</string>
+    <string name="about_update_soon" formatted="false">Disponibile dopo il rilascio</string>
+    <string name="about_update_checking" formatted="false">Controllo in corso…</string>
+    <string name="about_update_latest" formatted="false">Hai già l\'ultima versione.</string>
+    <string name="about_update_available" formatted="false">È disponibile la versione {version}.</string>
+    <string name="about_update_download" formatted="false">Scarica</string>
+    <string name="about_update_failed" formatted="false">Impossibile controllare gli aggiornamenti. Riprova più tardi.</string>
+    <string name="about_update_auto" formatted="false">Controlla automaticamente una volta a settimana</string>
+    <string name="set_idle_label" formatted="false">Attenua quando inattivo</string>
+    <string name="set_idle_minutes" formatted="false">{n, plural, one {# min} other {# min}}</string>
+    <string name="set_idle_never" formatted="false">Mai</string>
+    <string name="set_idle_hint" formatted="false">Lo schermo si attenua dopo un po\' di inattività. Toccalo per riattivarlo. La connessione resta attiva.</string>
+    <string name="set_rotate_label" formatted="false">Ruota di 180°</string>
+    <string name="set_rotate_hint" formatted="false">Ruota lo schermo se preferisci usare il tablet nell\'altro verso.</string>
+    <string name="set_about" formatted="false">Informazioni</string>
+    <string name="set_log" formatted="false">Registro</string>
+    <string name="set_buttons_pcnote" formatted="false">Le scorciatoie di questi pulsanti si impostano per ogni app nell\'app per PC, in Impostazioni penna › Pulsanti.</string>
+    <string name="bg_title" formatted="false">Continua in background</string>
+    <string name="bg_body" formatted="false">Per restare connesso quando l\'app è ridotta a icona o lo schermo è bloccato, consenti l\'uso della batteria senza restrizioni.</string>
+    <string name="bg_open" formatted="false">Apri impostazioni batteria</string>
+    <string name="bg_later" formatted="false">Non ora</string>
+    <string name="notif_channel" formatted="false">Connessione</string>
+    <string name="notif_connected" formatted="false">Connesso a {pc} tramite {net}</string>
+    <string name="notif_waiting" formatted="false">In attesa del PC</string>
+    <string name="notif_disconnect" formatted="false">Disconnetti</string>
+    <string name="conn_manual_link" formatted="false">Inserisci indirizzo PC</string>
+    <string name="conn_manual_title" formatted="false">Connetti tramite indirizzo</string>
+    <string name="conn_manual_label" formatted="false">Indirizzo PC</string>
+    <string name="conn_manual_hint" formatted="false">es. 192.168.1.24</string>
+    <string name="conn_manual_help" formatted="false">Lo trovi nella finestra dell\'app per PC.</string>
+    <string name="conn_manual_connect" formatted="false">Connetti</string>
+    <string name="conn_manual_cancel" formatted="false">Annulla</string>
+    <string name="conn_wifi_hotspot" formatted="false">Niente Wi-Fi? Attiva un hotspot sul telefono o sul PC e collega entrambi i dispositivi.</string>
+    <string name="pset_add_search" formatted="false">Cerca app</string>
+    <string name="pset_add_browse" formatted="false">Sfoglia…</string>
+    <string name="pset_add_nomatch" formatted="false">Nessuna app corrisponde alla ricerca. Usa «Sfoglia» per selezionare il file del programma.</string>
+    <string name="pset_add_filetype" formatted="false">Programmi</string>
+    <string name="about_tagline" formatted="false">Un modo più semplice di disegnare</string>
+    <string name="set_appearance_label" formatted="false">Aspetto</string>
+    <string name="set_appearance_system" formatted="false">Sistema</string>
+    <string name="set_appearance_light" formatted="false">Chiaro</string>
+    <string name="set_appearance_dark" formatted="false">Scuro</string>
+    <string name="set_appearance_hint" formatted="false">Sistema segue il tema chiaro o scuro del tablet. L’area di disegno rimane sempre scura.</string>
+    <string name="pset_curve_hint" formatted="false">Fai clic sulla curva per aggiungere un punto. Trascinalo fuori dal grafico per rimuoverlo.</string>
+    <string name="pset_add_has" formatted="false">Già configurata</string>
+    <string name="sc_keys_press" formatted="false">Premi i tasti…</string>
+    <string name="about_description" formatted="false">La maggior parte delle app trasforma il tablet in un secondo schermo su cui disegnare. Slate fa l\'opposto: trasforma il tuo tablet Android in una tavoletta grafica senza schermo per il PC.\n\nPerché? Perché passare ore chini su uno schermo non è proprio il massimo della comodità. E comprare un\'altra tavoletta grafica quando hai già un tablet perfettamente funzionante sembra un po\' assurdo.\n\nEd eccoci qua. Uno strumento gratuito e open source che ho creato per risolvere un problema mio. Ho pensato che magari potesse rendere il disegno un po\' più semplice anche per altri.</string>
+    <string name="mac_err_access" formatted="false">Slate ha bisogno dell\'autorizzazione Accessibilità per controllare la penna. Fai clic su Apri Impostazioni, attiva Slate, poi chiudi e riapri Slate.</string>
+    <string name="mac_btn_access" formatted="false">Apri Impostazioni</string>
+    <string name="mac_beta_note" formatted="false">Il supporto Mac è in beta. Puoi segnalare problemi nella pagina del progetto.</string>
+    <string name="mac_gestures_note" formatted="false">Su Mac, trascinare con due dita scorre e pizzicare esegue lo zoom. La rotazione con due dita non è ancora disponibile.</string>
+    <string name="web_btn" formatted="false">iPad (beta)</string>
+    <string name="web_title" formatted="false">Usa un iPad</string>
+    <string name="web_step1" formatted="false">Collega l\'iPad alla stessa rete Wi-Fi di questo PC.</string>
+    <string name="web_step2" formatted="false">Sull\'iPad, apri questo indirizzo in Safari o Chrome:</string>
+    <string name="web_step3" formatted="false">Poi tocca Condividi › Aggiungi alla schermata Home, così la prossima volta Slate si apre a schermo intero.</string>
+    <string name="web_note" formatted="false">La versione per iPad è in beta. Funziona via Wi-Fi, con pressione e inclinazione dell\'Apple Pencil.</string>
+    <string name="web_wifioff" formatted="false">Le connessioni Wi-Fi sono disattivate. Attivale nella finestra principale per usare un iPad.</string>
+    <string name="web_noaddress" formatted="false">Questo PC non è connesso a una rete.</string>
+    <string name="webpad_connecting" formatted="false">Connessione al PC…</string>
+    <string name="webpad_connected" formatted="false">Connesso a {pc}</string>
+    <string name="webpad_wifioff" formatted="false">Le connessioni Wi-Fi sono disattivate nell\'app per PC. Attivale, poi riprova.</string>
+    <string name="webpad_busy" formatted="false">Il PC sta associando un altro tablet. Riprova tra poco.</string>
+    <string name="webpad_install_title" formatted="false">Aggiungi Slate alla schermata Home</string>
+    <string name="webpad_install_body" formatted="false">Tocca Condividi, poi Aggiungi alla schermata Home. Slate si aprirà a schermo intero, senza le barre del browser.</string>
+    <string name="webpad_install_later" formatted="false">Non ora</string>
+    <string name="webpad_tip_autolock" formatted="false">Per evitare che lo schermo si blocchi mentre disegni, imposta Blocco automatico su Mai in Impostazioni › Schermo e luminosità.</string>
+    <string name="webpad_hint" formatted="false">Disegna con l\'Apple Pencil. Usa due dita per spostarti e fare zoom.</string>
+    <string name="webpad_disconnect" formatted="false">Disconnetti</string>
+    <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+</resources>

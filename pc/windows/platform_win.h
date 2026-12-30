@@ -15,6 +15,7 @@
 #include <vector>
 
 #include "../common/core.h"
+#include "../common/profiles.h"
 #include "../common/strings_gen.h"
 
 // ---------------------------------------------------------------- text
@@ -31,6 +32,9 @@ std::wstring S(str::Id id);
 int systemLocaleIndex();
 
 // ---------------------------------------------------------------- settings
+// Where settings, profiles and the log live: %APPDATA%\\Slate, or .\\Data in a portable copy.
+std::wstring dataDir();
+
 struct Settings {
   std::wstring monitor;     // device name, "" = main
   bool wifi = true, usb = true;
@@ -38,6 +42,9 @@ struct Settings {
   bool firstCloseShown = false;
   std::string appearance = "system";  // system | light | dark
   bool initialized = false;
+  bool customArea = false;  // pen maps to `area` instead of the whole monitor
+  tp::Area area;            // desktop pixels
+  bool updateCheck = true;  // check itch.io and GitHub for a new version at startup
   std::vector<tp::PairedTablet> paired;
   void load();
   void save();

@@ -344,6 +344,32 @@
     <string name="webpad_hint" formatted="false">Draw with Apple Pencil. Use two fingers to pan and zoom.</string>
     <string name="webpad_disconnect" formatted="false">Disconnect</string>
     <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+    <string name="area_whole" formatted="false">Whole monitor</string>
+    <string name="area_custom" formatted="false">Custom area</string>
+    <string name="area_choose" formatted="false">Choose area</string>
+    <string name="area_line" formatted="false">Custom area · {w} × {h}</string>
+    <string name="area_switched" formatted="false">Whole monitor for now · switched with a tablet button</string>
+    <string name="area_pick_title" formatted="false">Choose the pen area</string>
+    <string name="area_pick_body" formatted="false">Drag over the part of the screen the pen should use, like your canvas, or click a window to use all of it. The tablet takes the same shape.</string>
+    <string name="area_pick_keys" formatted="false">Enter to save · Esc to cancel</string>
+    <string name="area_pick_save" formatted="false">Use this area</string>
+    <string name="area_switch" formatted="false">Switch area</string>
+    <string name="area_switch_toggle" formatted="false">Switch the pen area instead of pressing keys</string>
+    <string name="area_switch_help" formatted="false">Each press flips between the custom area and the whole monitor.</string>
+    <string name="area_switch_none" formatted="false">Choose a custom area first, in the main window.</string>
+    <string name="surf_area" formatted="false">Custom area · {ratio}</string>
+    <string name="pset_tab_area" formatted="false">Pen area</string>
+    <string name="pset_area_main" formatted="false">Same as main window</string>
+    <string name="pset_area_global" formatted="false">This is the same setting as in the main window. Each app can also have its own area.</string>
+    <string name="pset_area_app" formatted="false">Slate uses this area whenever {app} is in front.</string>
+    <string name="pset_area_tip" formatted="false">Tip: set a tablet button to Switch area to flip between the custom area and the whole monitor while you draw.</string>
+    <string name="about_update_startup" formatted="false">Check for updates when Slate starts</string>
+    <string name="about_update_where" formatted="false">Slate checks its itch.io page and GitHub. Nothing about you is sent.</string>
+    <string name="update_notify_title" formatted="false">Slate {version} is available</string>
+    <string name="update_notify_body" formatted="false">Get it from the itch.io page.</string>
+    <string name="about_support" formatted="false">Support Slate</string>
+    <string name="about_support_note" formatted="false">Slate is free. If it helps you, you can chip in on itch.io.</string>
+    <string name="win_btn_help" formatted="false">Help</string>
     <string name="lang_en" translatable="false">English</string>
     <string name="lang_es" translatable="false">Español</string>
     <string name="lang_pt_BR" translatable="false">Português (Brasil)</string>

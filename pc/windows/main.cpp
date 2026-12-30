@@ -26,6 +26,7 @@ using std::min;
 #include <shlobj.h>
 #include <commctrl.h>
 #include <ws2tcpip.h>
+#include <winhttp.h>
 #include <atomic>
 #include <functional>
 
@@ -36,10 +37,10 @@ using namespace Gdiplus;
 #define IDI_TRAY_LIGHT 3
 #define IDR_FONT_BASE 101
 
-static const char* kVersion = "1.1.0";
+static const char* kVersion = "1.2.0";
 
 enum : UINT {
-  WM_TP_STATE = WM_APP + 1, WM_TP_PAIR, WM_TP_PAIRCLOSE, WM_TP_LOWBATT, WM_TP_TRAY, WM_TP_SHOW, WM_TP_LOG
+  WM_TP_STATE = WM_APP + 1, WM_TP_PAIR, WM_TP_PAIRCLOSE, WM_TP_LOWBATT, WM_TP_TRAY, WM_TP_SHOW, WM_TP_LOG, WM_TP_UPDATE, WM_TP_AREANONE
 };
 
 static HINSTANCE gInst;
@@ -47,6 +48,13 @@ static Settings gSet;
 static std::mutex gSetMu;
 static tp::Server* gServer;
 static Injector gInj;
+static HWND gHidden;  // message-only window for cross-thread events + tray
+static tp::ProfileStore gProfiles;
+static std::mutex gProfMu;
+static std::atomic<int> gActive{0};       // profile in use
+static std::atomic<bool> gAreaFull{false};  // a tablet button switched to the whole monitor for now
+static std::mutex gUpdMu;
+static std::string gUpdate;               // newer version found by the update check ("" = none)
 static tp::Adb gAdb;
 static std::wstring gExeDir;
 static HICON gAppIconBig, gAppIconSmall, gTrayIcon, gTrayIconDark, gTrayIconLight;
@@ -63,6 +71,7 @@ static std::vector<std::unique_ptr<FontFamily>> gFamilies;
 static FontFamily* gRegular;
 static FontFamily* gMedium;
 static std::map<std::pair<int, bool>, std::unique_ptr<Font>> gFontCache;
+static std::map<std::pair<int, bool>, std::pair<float, float>> gCapCache;  // capital letter top and baseline per size
 
 static void loadFonts() {
   gFonts = new PrivateFontCollection();
@@ -99,6 +108,7 @@ static void pickFonts() {
   gMedium = family((base + L" Medium").c_str());
   if (!gMedium) gMedium = gRegular;
   gFontCache.clear();
+  gCapCache.clear();
 }
 
 static Font* font(float px, bool medium) {
@@ -134,6 +144,7 @@ static ARGB T(ARGB c) {
   if (!gLight) return c;
   ARGB a = c & 0xFF000000, m;
   switch (c & 0xFFFFFF) {
+    case 0xD4D4DB: m = 0x1A1A1E; break;  // About description: near-black so it's easy to read
     case 0x121215: m = 0xF5F5F7; break;  // window
     case 0x0E0E10: m = 0xEBEBEF; break;  // title bar, footer
     case 0x0E0E11: m = 0xFFFFFF; break;  // curve graph
@@ -234,7 +245,38 @@ struct Painter {
     f.SetLineAlignment(vcenter ? StringAlignmentCenter : StringAlignmentNear);
     if (!wrap) f.SetFormatFlags(StringFormatFlagsNoWrap), f.SetTrimming(StringTrimmingEllipsisCharacter);
     SolidBrush b{Color(T(c))};
+    float top, bottom;
+    if (vcenter && !wrap && capBox(px, medium, top, bottom)) {
+      // Windows centers the font's whole line box, which leaves the letters a little high.
+      // Instead, put the middle of the capital letters on the middle of the box.
+      f.SetLineAlignment(StringAlignmentNear);
+      float y = r.Y + r.Height / 2 - (top + bottom) / 2;
+      g.DrawString(s.c_str(), -1, font(px, medium), RectF(r.X, y, r.Width, r.Height + (r.Y + r.Height - y)), &f, &b);
+      return;
+    }
     g.DrawString(s.c_str(), -1, font(px, medium), r, &f, &b);
+  }
+  // Where a capital letter's top and the baseline fall below the top of a line drawn at y = 0 (cached per size).
+  static bool capBox(float px, bool medium, float& top, float& bottom) {
+    FontFamily* fam = medium ? gMedium : gRegular;
+    auto& cache = gCapCache;  // cleared when the language (and so the font) changes
+    auto key = std::make_pair((int)std::lround(px * 4), medium);
+    auto it = cache.find(key);
+    if (it == cache.end()) {
+      std::pair<float, float> v{-1.f, -1.f};
+      if (fam) {
+        GraphicsPath path;
+        StringFormat f;
+        path.AddString(L"H", -1, fam, FontStyleRegular, px, PointF(0, 0), &f);
+        RectF bb;
+        path.GetBounds(&bb);
+        if (bb.Height > 0) v = {bb.Y, bb.Y + bb.Height};
+      }
+      it = cache.emplace(key, v).first;
+    }
+    if (it->second.first < 0) return false;
+    top = it->second.first, bottom = it->second.second;
+    return true;
   }
   float measure(const std::wstring& s, float px, bool medium) {
     RectF out;
@@ -505,15 +547,63 @@ static void createTpWindow(TpWindow* w, const wchar_t* title, bool topmost) {
 
 // ================================================================ helpers shared by windows
 
-static void applyMonitor() {
+// The desktop, in pixels.
+static RECT desktopRect() {
+  int x = GetSystemMetrics(SM_XVIRTUALSCREEN), y = GetSystemMetrics(SM_YVIRTUALSCREEN);
+  return RECT{x, y, x + GetSystemMetrics(SM_CXVIRTUALSCREEN), y + GetSystemMetrics(SM_CYVIRTUALSCREEN)};
+}
+
+// What the pen maps to right now: the app's own area, the main window's custom area, or the monitor.
+struct PenTarget {
+  RECT rc;
+  bool custom;      // a custom area is in use
+  bool hasCustom;   // one applies here (even if a tablet button switched to the whole monitor)
+  int number;       // monitor number when not custom
+};
+static PenTarget penTarget() {
   std::wstring dev;
+  bool custom;
+  tp::Area a;
   {
     std::lock_guard<std::mutex> l(gSetMu);
     dev = gSet.monitor;
+    custom = gSet.customArea;
+    a = gSet.area;
+  }
+  {
+    std::lock_guard<std::mutex> l(gProfMu);
+    int i = gActive;
+    if (i > 0 && i < (int)gProfiles.list.size()) {
+      const tp::Profile& p = gProfiles.list[i];
+      if (p.areaMode == tp::AREA_MONITOR) custom = false;
+      else if (p.areaMode == tp::AREA_CUSTOM) custom = true, a = p.area;
+    }
   }
   Monitor m = pickMonitor(dev);
-  gInj.setMonitor(m.rc);
-  if (gServer) gServer->setMonitor(m.rc.right - m.rc.left, m.rc.bottom - m.rc.top, m.number);
+  PenTarget t{m.rc, false, false, m.number};
+  if (custom && a.valid()) {
+    RECT d = desktopRect();
+    RECT r{max<LONG>(a.l, d.left), max<LONG>(a.t, d.top), min<LONG>(a.r, d.right), min<LONG>(a.b, d.bottom)};
+    if (r.right - r.left >= 64 && r.bottom - r.top >= 64) {
+      t.hasCustom = true;
+      if (!gAreaFull) t.rc = r, t.custom = true;
+    }
+  }
+  return t;
+}
+
+static void applyMonitor() {
+  PenTarget t = penTarget();
+  gInj.setMonitor(t.rc);
+  // Monitor 0 tells the tablet it is a custom area. Only sent when it changes (this runs on every app switch).
+  static std::mutex mu;
+  static int lastW = -1, lastH = -1, lastN = -1;
+  std::lock_guard<std::mutex> l(mu);
+  int w = t.rc.right - t.rc.left, h = t.rc.bottom - t.rc.top, n = t.custom ? 0 : t.number;
+  if (gServer && (w != lastW || h != lastH || n != lastN)) {
+    gServer->setMonitor(w, h, n);
+    lastW = w, lastH = h, lastN = n;
+  }
 }
 
 static std::string netName(bool usb) { return S8(usb ? str::net_usb : str::net_wifi); }
@@ -534,6 +624,41 @@ static void openLog();
 static void openAbout();
 static void openPaired();
 static void openWeb();
+
+// True when Slate is running as administrator (for example, started from the installer's last page).
+static bool runningAsAdmin() {
+  HANDLE tok = nullptr;
+  TOKEN_ELEVATION e{};
+  DWORD n = 0;
+  bool admin = OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &tok) && GetTokenInformation(tok, TokenElevation, &e, sizeof e, &n) && e.TokenIsElevated;
+  if (tok) CloseHandle(tok);
+  return admin;
+}
+
+// The user guide: the PDF next to Slate.exe, or the copy on GitHub if it's missing.
+static void openHelp() {
+  std::wstring pdf = gExeDir + L"\\Slate-User-Guide.pdf";
+  auto& log = tp::Log::get();
+  if (GetFileAttributesW(pdf.c_str()) != INVALID_FILE_ATTRIBUTES) {
+    INT_PTR r;
+    if (runningAsAdmin()) {
+      // A PDF app started by an administrator program opens hidden (Acrobat does), so let Explorer
+      // open the guide as the signed-in user, the same as a double-click.
+      wchar_t win[MAX_PATH];
+      GetWindowsDirectoryW(win, MAX_PATH);
+      std::wstring explorer = std::wstring(win) + L"\\explorer.exe", arg = L"\"" + pdf + L"\"";
+      r = (INT_PTR)ShellExecuteW(nullptr, L"open", explorer.c_str(), arg.c_str(), nullptr, SW_SHOWNORMAL);
+      log.pc(std::string("Help: opening the user guide through Explorer (Slate is running as administrator)") + (r > 32 ? "" : ", failed: " + std::to_string((long long)r)));
+    } else {
+      r = (INT_PTR)ShellExecuteW(nullptr, L"open", pdf.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+      log.pc(r > 32 ? std::string("Help: opening the user guide") : "Help: couldn't open the user guide (error " + std::to_string((long long)r) + "), opening the online copy");
+    }
+    if (r > 32) return;
+  } else {
+    log.pc("Help: the user guide isn't next to Slate.exe, opening the online copy");
+  }
+  ShellExecuteW(nullptr, L"open", L"https://github.com/BIGDAMNHERO6/slate/blob/main/docs/Slate-User-Guide.pdf", nullptr, nullptr, SW_SHOWNORMAL);
+}
 static std::vector<std::string> localAddresses();
 static void applyTheme();
 static void redrawAll();
@@ -541,8 +666,24 @@ static void quitApp();
 
 // ================================================================ main window
 
+static void setMainArea(bool custom, bool pickNew);
+static void pickArea(const tp::Area& start, std::function<void(tp::Area)> done);
+static void switchArea();
+
+// The custom area on a monitor map: a blue box kept inside the monitor tiles it covers, never past their edges.
+static void drawAreaOnMap(Painter& p, const RectF& ar, const std::vector<RectF>& tiles) {
+  for (const RectF& mr : tiles) {
+    RectF inner(mr.X + 2, mr.Y + 2, mr.Width - 4, mr.Height - 4);  // inside the tile's border
+    RectF piece;
+    if (!RectF::Intersect(piece, inner, ar) || piece.Width < 2 || piece.Height < 2) continue;
+    p.fill(piece, 0x474C9BFF);
+    p.stroke(RectF(piece.X + 1, piece.Y + 1, piece.Width - 2, piece.Height - 2), C_ACCENT, 0, 2.f);
+  }
+}
+
 struct MainWindow : TpWindow {
-  MainWindow() { dipW = 460; dipH = 812; }
+  MainWindow() { dipW = 460; dipH = kBaseH; }
+  static constexpr float kBaseH = 824;  // fits a 1080p screen at 125%
   std::wstring addr;
   bool addrCopied = false;
 
@@ -624,42 +765,80 @@ struct MainWindow : TpWindow {
     // monitor picker
     p.text(S(str::win_monitor_section), 11, true, C_TEXT3, RectF(x, y, wdt, 16));
     y += 24;
-    RectF area(x, y, wdt, 118);
+    const float boxH = 110, lineH = 26;  // the line about the choice sits inside the box, at the bottom
+    RectF area(x, y, wdt, boxH);
     p.fill(area, C_TITLE, 10);
     p.stroke(area, C_LINE, 10);
     auto mons = listMonitors();
     std::wstring selDev;
+    bool custom;
+    tp::Area carea;
     {
       std::lock_guard<std::mutex> l(gSetMu);
       selDev = gSet.monitor;
+      custom = gSet.customArea && gSet.area.valid();
+      carea = gSet.area;
     }
+    bool switched = custom && gAreaFull;
     Monitor sel = pickMonitor(selDev);
     if (!mons.empty()) {
       LONG l = mons[0].rc.left, t = mons[0].rc.top, r = mons[0].rc.right, b = mons[0].rc.bottom;
       for (auto& m : mons) { l = min(l, m.rc.left); t = min(t, m.rc.top); r = max(r, m.rc.right); b = max(b, m.rc.bottom); }
-      float sc = min((wdt - 28) / (float)(r - l), (118 - 28) / (float)(b - t));
-      float ox = x + (wdt - (r - l) * sc) / 2, oy = y + (118 - (b - t) * sc) / 2;
+      float mapH = boxH - lineH - 12;
+      float sc = min((wdt - 28) / (float)(r - l), (mapH - 4) / (float)(b - t));
+      float ox = x + (wdt - (r - l) * sc) / 2, oy = y + 12 + (mapH - (b - t) * sc) / 2;
+      std::vector<RectF> tiles;
       for (size_t i = 0; i < mons.size(); i++) {
         auto& m = mons[i];
         RectF mr(ox + (m.rc.left - l) * sc + 3, oy + (m.rc.top - t) * sc + 3, (m.rc.right - m.rc.left) * sc - 6, (m.rc.bottom - m.rc.top) * sc - 6);
-        bool on = m.device == sel.device;
+        tiles.push_back(mr);
+        bool on = m.device == sel.device && (!custom || switched);
         bool h = hover == (int)(10 + i);
         p.fill(mr, on ? 0xFF1B2A3D : (h ? 0xFF222228 : C_BTN), 6);
         p.stroke(mr, on ? C_ACCENT : C_BTN_BORDER, 6, on ? 2.f : 1.f);
         float cy = mr.Y + mr.Height / 2;
-        p.text(std::to_wstring(m.number), 18, true, on ? 0xFFFFFFFE : C_TEXT2, RectF(mr.X, cy - (m.primary ? 16 : 11), mr.Width, 22), 1);
-        if (m.primary) p.text(S(str::win_monitor_main), 11, false, on ? 0xFFFFFFFE : C_TEXT2, RectF(mr.X, cy + 4, mr.Width, 14), 1);
+        bool tag = m.primary && mr.Height >= 44;
+        p.text(std::to_wstring(m.number), 17, true, on ? 0xFFFFFFFE : C_TEXT2, RectF(mr.X, cy - (tag ? 16 : 11), mr.Width, 22), 1);
+        if (tag) p.text(S(str::win_monitor_main), 11, false, on ? 0xFFFFFFFE : C_TEXT2, RectF(mr.X, cy + 4, mr.Width, 14), 1);
         add(mr, (int)(10 + i));
       }
+      // the custom area, where it sits on the desktop: only while it's in use
+      if (custom && !switched)
+        drawAreaOnMap(p, RectF(ox + (carea.l - l) * sc, oy + (carea.t - t) * sc, carea.w() * sc, carea.h() * sc), tiles);
     }
-    y += 118 + 8;
     {
-      int w = sel.rc.right - sel.rc.left, hgt = sel.rc.bottom - sel.rc.top;
-      std::string line = S8(sel.primary ? str::win_monitor_line_main : str::win_monitor_line);
-      p.text(W(tp::fmt(line, {{"n", std::to_string(sel.number)}, {"w", std::to_string(w)}, {"h", std::to_string(hgt)}})), 13, false, C_TEXT2,
-             RectF(x, y, wdt, 18));
+      std::string line;
+      if (custom && !switched) {
+        line = tp::fmt(S8(str::area_line), {{"w", std::to_string(carea.w())}, {"h", std::to_string(carea.h())}});
+      } else if (switched) {
+        line = S8(str::area_switched);
+      } else {
+        int w = sel.rc.right - sel.rc.left, hgt = sel.rc.bottom - sel.rc.top;
+        line = tp::fmt(S8(sel.primary ? str::win_monitor_line_main : str::win_monitor_line),
+                       {{"n", std::to_string(sel.number)}, {"w", std::to_string(w)}, {"h", std::to_string(hgt)}});
+      }
+      p.text(W(line), 12.5f, false, C_TEXT2, RectF(x + 12, y + boxH - lineH - 2, wdt - 24, lineH), 1);
     }
-    y += 18 + 14;
+    y += boxH + 10;
+    // Whole monitor | Custom area, and Choose area
+    {
+      str::Id opts[] = {str::area_whole, str::area_custom};
+      float cw = p.measure(S(str::area_choose), 13, true) + 32;
+      float segW = wdt - cw - 10;
+      RectF track(x, y, segW, 38);
+      p.fill(track, 0xFF17171B, 8);
+      float ow = (segW - 6) / 2;
+      for (int i = 0; i < 2; i++) {
+        RectF o(x + 3 + i * ow, y + 3, ow, 32);
+        bool on = (i == 1) == custom;
+        if (on) p.fill(o, 0xFF2E2E36, 6);
+        else if (hover == 36 + i) p.fill(o, 0xFF202026, 6);
+        p.text(S(opts[i]), 13, true, on ? 0xFFFFFFFE : C_TEXT2, o, 1);
+        add(o, 36 + i);
+      }
+      button(p, RectF(x + wdt - cw, y, cw, 38), S(str::area_choose), 38, false);
+    }
+    y += 38 + 12;
 
     // toggles
     bool startup = getStartup();
@@ -725,11 +904,27 @@ struct MainWindow : TpWindow {
     button(p, RectF(x + bw + 10, y, bw, 40), S(str::win_btn_paired), 31, false);
     button(p, RectF(x, y + 50, bw, 40), S(str::win_btn_log), 33, false);
     button(p, RectF(x + bw + 10, y + 50, bw, 40), S(str::win_btn_about), 34, false);
-    button(p, RectF(x, y + 100, wdt, 40), S(str::web_btn), 35, false);
-
+    button(p, RectF(x, y + 100, bw, 40), S(str::web_btn), 35, false);
+    button(p, RectF(x + bw + 10, y + 100, bw, 40), S(str::win_btn_help), 40, false);
     // footer
     p.text(W(tp::fmt(S8(str::win_footer_version), {{"version", kVersion}})), 12, false, 0xFF8A8A93, RectF(x, dipH - 34, wdt / 2, 20));
-    p.text(S(str::win_footer_tray), 12, false, 0xFF8A8A93, RectF(x + wdt / 2, dipH - 34, wdt / 2, 20), 2);
+    std::string upd;
+    {
+      std::lock_guard<std::mutex> l(gUpdMu);
+      upd = gUpdate;
+    }
+    if (upd.empty()) {
+      p.text(S(str::win_footer_tray), 12, false, 0xFF8A8A93, RectF(x + wdt / 2, dipH - 34, wdt / 2, 20), 2);
+    } else {
+      // a newer version: "Slate 1.3.0 is available" with a download icon, opens the itch.io page
+      std::wstring t = W(tp::fmt(S8(str::update_notify_title), {{"version", upd}}));
+      float tw = min(wdt * 0.5f - 26, p.measure(t, 12.5f, true) + 4);
+      RectF lr(x + wdt - tw - 22, dipH - 38, tw + 22, 28);
+      if (hover == 39) p.fill(lr, 0xFF1B2A3D, 6);
+      p.icon(icons::I_download, lr.X + 2, dipH - 32, 16, hover == 39 ? 0xFF6AAEFF : C_ACCENT);
+      p.text(t, 12.5f, true, hover == 39 ? 0xFF6AAEFF : C_ACCENT, RectF(lr.X + 22, dipH - 38, tw, 28), 2);
+      add(lr, 39);
+    }
   }
 
   void click(int id) override {
@@ -739,9 +934,17 @@ struct MainWindow : TpWindow {
       if (i < mons.size()) {
         std::lock_guard<std::mutex> l(gSetMu);
         gSet.monitor = mons[i].device;
+        gSet.customArea = false;
         gSet.save();
       }
+      gAreaFull = false;
       applyMonitor();
+    } else if (id == 36 || id == 37) {
+      setMainArea(id == 37, false);
+    } else if (id == 38) {
+      setMainArea(true, true);
+    } else if (id == 39) {
+      ShellExecuteW(hwnd, L"open", W(tp::kItchPage).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
     } else if (id == 20) {
       setStartup(!getStartup());
     } else if (id == 21 || id == 22) {
@@ -783,6 +986,8 @@ struct MainWindow : TpWindow {
       openLog();
     } else if (id == 34) {
       openAbout();
+    } else if (id == 40) {
+      openHelp();
     } else if (id == 35) {
       openWeb();
     }
@@ -834,6 +1039,354 @@ struct MainWindow : TpWindow {
 };
 
 // ================================================================ pairing window
+
+// ================================================================ pen area picker
+// A see-through layer over the whole desktop: drag a box (or click a window) to choose where the pen maps.
+// The chosen box shows the real screen; everything else is dimmed.
+struct AreaPicker {
+  HWND hwnd = nullptr;
+  RECT desk{};                 // desktop, screen pixels
+  int W = 0, H = 0;
+  HBITMAP dib = nullptr;
+  void* bits = nullptr;
+  HDC mem = nullptr;
+  RECT sel{};                  // chosen box (screen pixels), empty = none
+  RECT hoverWin{};             // window under the mouse (client area), for click-to-pick
+  POINT anchor{};
+  bool dragging = false, dirty = true;
+  float s = 1;                 // panel scale (DPI of the monitor it sits on)
+  RECT panelMon{};             // work area the panel sits on
+  RectF panel, saveB, cancelB; // panel layout, screen pixels relative to the layer
+  int hover = 0;               // 1 save, 2 cancel
+  std::function<void(tp::Area)> onSave;
+
+  static bool validBox(const RECT& r) { return r.right - r.left >= 64 && r.bottom - r.top >= 64; }
+
+  void open(const tp::Area& start, std::function<void(tp::Area)> done) {
+    onSave = done;
+    desk = desktopRect();
+    W = desk.right - desk.left;
+    H = desk.bottom - desk.top;
+    sel = start.valid() ? RECT{start.l, start.t, start.r, start.b} : RECT{};
+    hoverWin = RECT{};
+    dragging = false;
+    // the panel goes on the monitor with the main window
+    HMONITOR hm = MonitorFromWindow(gMain && gMain->hwnd ? gMain->hwnd : GetDesktopWindow(), MONITOR_DEFAULTTOPRIMARY);
+    MONITORINFO mi{sizeof mi};
+    GetMonitorInfoW(hm, &mi);
+    panelMon = mi.rcWork;
+    s = gMain ? gMain->scale() : 1.f;
+    static bool registered = false;
+    if (!registered) {
+      WNDCLASSEXW wc{sizeof wc};
+      wc.lpfnWndProc = proc;
+      wc.hInstance = gInst;
+      wc.hCursor = LoadCursor(nullptr, IDC_CROSS);
+      wc.lpszClassName = L"SlateAreaPicker";
+      RegisterClassExW(&wc);
+      registered = true;
+    }
+    hwnd = CreateWindowExW(WS_EX_LAYERED | WS_EX_TOPMOST | WS_EX_TOOLWINDOW, L"SlateAreaPicker", L"Slate", WS_POPUP, desk.left, desk.top,
+                           W, H, nullptr, nullptr, gInst, this);
+    BITMAPINFO bi{};
+    bi.bmiHeader.biSize = sizeof bi.bmiHeader;
+    bi.bmiHeader.biWidth = W;
+    bi.bmiHeader.biHeight = -H;
+    bi.bmiHeader.biPlanes = 1;
+    bi.bmiHeader.biBitCount = 32;
+    HDC sc = GetDC(nullptr);
+    dib = CreateDIBSection(sc, &bi, DIB_RGB_COLORS, &bits, nullptr, 0);
+    mem = CreateCompatibleDC(sc);
+    ReleaseDC(nullptr, sc);
+    SelectObject(mem, dib);
+    render();
+    ShowWindow(hwnd, SW_SHOW);
+    SetForegroundWindow(hwnd);
+    SetFocus(hwnd);
+    SetTimer(hwnd, 1, 15, nullptr);
+  }
+
+  void close(bool save) {
+    if (!hwnd) return;
+    HWND h = hwnd;
+    hwnd = nullptr;
+    KillTimer(h, 1);
+    DestroyWindow(h);
+    DeleteDC(mem);
+    DeleteObject(dib);
+    mem = nullptr;
+    dib = nullptr;
+    if (save && validBox(sel) && onSave) onSave(tp::Area{(int)sel.left, (int)sel.top, (int)sel.right, (int)sel.bottom});
+  }
+
+  // Layer coordinates (0,0 = desktop's top-left).
+  RectF local(const RECT& r) { return RectF((REAL)(r.left - desk.left), (REAL)(r.top - desk.top), (REAL)(r.right - r.left), (REAL)(r.bottom - r.top)); }
+
+  void layoutPanel() {
+    float pw = 560 * s, ph = 196 * s;
+    float px = (panelMon.left + panelMon.right) / 2.f - pw / 2 - desk.left, py = panelMon.top + 28 * s - desk.top;
+    RectF p(px, py, pw, ph);
+    // keep it off the chosen box
+    if (validBox(sel)) {
+      RectF b = local(sel);
+      if (p.IntersectsWith(b)) p.Y = panelMon.bottom - desk.top - 28 * s - ph;
+      if (p.IntersectsWith(b) && b.Y > ph + 60 * s) p.Y = b.Y - ph - 16 * s;
+    }
+    panel = p;
+    saveB = RectF(p.X + pw - (24 + 150) * s, p.Y + ph - (24 + 40) * s, 150 * s, 40 * s);
+    cancelB = RectF(saveB.X - 120 * s, saveB.Y, 110 * s, 40 * s);
+  }
+
+  void render() {
+    dirty = false;
+    layoutPanel();
+    Bitmap bmp(W, H, W * 4, PixelFormat32bppPARGB, (BYTE*)bits);
+    Graphics g(&bmp);
+    g.SetSmoothingMode(SmoothingModeAntiAlias);
+    g.SetTextRenderingHint(TextRenderingHintAntiAliasGridFit);
+    g.Clear(Color(150, 0, 0, 0));
+    g.SetCompositingMode(CompositingModeSourceCopy);
+    SolidBrush clear(Color(1, 0, 0, 0));  // nearly invisible, but still takes the mouse
+    if (validBox(sel)) g.FillRectangle(&clear, local(sel));
+    g.SetCompositingMode(CompositingModeSourceOver);
+    if (!dragging && hoverWin.right > hoverWin.left && !EqualRect(&hoverWin, &sel)) {
+      Pen hp(Color(150, 0x4C, 0x9B, 0xFF), 2 * s);
+      hp.SetDashStyle(DashStyleDash);
+      RectF r = local(hoverWin);
+      g.DrawRectangle(&hp, r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2);
+    }
+    Painter p{g};
+    if (validBox(sel) || dragging) {
+      RectF r = local(sel);
+      Pen bp(Color(255, 0x4C, 0x9B, 0xFF), 2 * s);
+      g.DrawRectangle(&bp, r.X, r.Y, r.Width, r.Height);
+      // size, just outside the box's top-left corner (inside if there's no room)
+      std::wstring t = std::to_wstring(sel.right - sel.left) + L" × " + std::to_wstring(sel.bottom - sel.top);
+      GraphicsState gs = g.Save();
+      float lx = r.X, ly = r.Y - 30 * s;
+      if (ly < 4) ly = r.Y + 6 * s, lx = r.X + 6 * s;
+      g.TranslateTransform(lx, ly);
+      g.ScaleTransform(s, s);
+      float tw = p.measure(t, 12, true) + 20;
+      SolidBrush pill(Color(255, 0x4C, 0x9B, 0xFF));
+      g.FillRectangle(&pill, 0.f, 0.f, tw, 24.f);
+      p.text(t, 12, true, 0xFF0B0B0D, RectF(0, 0, tw, 24), 1);
+      g.Restore(gs);
+    }
+    // instructions panel
+    {
+      GraphicsState gs = g.Save();
+      g.TranslateTransform(panel.X, panel.Y);
+      g.ScaleTransform(s, s);
+      RectF box(0, 0, 560, 196);
+      p.fill(box, 0xFF17171C, 12);
+      p.stroke(box, 0xFF2C2C33, 12);
+      p.icon(icons::I_area, 24, 22, 22, C_ACCENT);
+      p.text(S(str::area_pick_title), 17, true, C_TEXT, RectF(56, 20, 480, 26));
+      float bh = p.textHeight(S(str::area_pick_body), 13, false, 512);
+      p.text(S(str::area_pick_body), 13, false, C_TEXT2, RectF(24, 58, 512, bh + 2), 0, true, false);
+      p.text(S(str::area_pick_keys), 12, false, 0xFF8A8A93, RectF(24, 196 - 24 - 40, 220, 40));
+      bool ok = validBox(sel);
+      RectF sb(560 - 24 - 150, 196 - 24 - 40, 150, 40), cb(sb.X - 120, sb.Y, 110, 40);
+      p.fill(cb, hover == 2 ? 0xFF24242A : C_BTN, 8);
+      p.stroke(cb, C_BTN_BORDER, 8);
+      p.text(S(str::sc_btn_cancel), 13, true, C_TEXT, cb, 1);
+      p.fill(sb, !ok ? 0xFF26262C : hover == 1 ? 0xFF6AAEFF : C_ACCENT, 8);
+      p.text(S(str::area_pick_save), 13, true, ok ? 0xFF0B0B0D : 0xFF6E6E78, sb, 1);
+      g.Restore(gs);
+    }
+    g.Flush();
+    POINT src{0, 0}, dst{desk.left, desk.top};
+    SIZE sz{W, H};
+    BLENDFUNCTION bf{AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
+    UpdateLayeredWindow(hwnd, nullptr, &dst, &sz, mem, &src, 0, &bf, ULW_ALPHA);
+  }
+
+  // The window under a screen point (below this layer), as its client area.
+  RECT windowAt(POINT pt) {
+    struct Ctx { POINT pt; HWND self; RECT out; } c{pt, hwnd, {}};
+    EnumWindows(
+        [](HWND w, LPARAM lp) -> BOOL {
+          Ctx* c = (Ctx*)lp;
+          if (w == c->self || !IsWindowVisible(w) || IsIconic(w)) return TRUE;
+          BOOL cloaked = FALSE;
+          DwmGetWindowAttribute(w, DWMWA_CLOAKED, &cloaked, sizeof cloaked);
+          if (cloaked) return TRUE;
+          LONG ex = GetWindowLongW(w, GWL_EXSTYLE);
+          if (ex & WS_EX_TRANSPARENT) return TRUE;
+          RECT frame;
+          if (FAILED(DwmGetWindowAttribute(w, DWMWA_EXTENDED_FRAME_BOUNDS, &frame, sizeof frame))) GetWindowRect(w, &frame);
+          if (!PtInRect(&frame, c->pt)) return TRUE;
+          wchar_t cls[64] = L"";
+          GetClassNameW(w, cls, 64);
+          if (!wcscmp(cls, L"Progman") || !wcscmp(cls, L"WorkerW") || !wcscmp(cls, L"Shell_TrayWnd") ||
+              !wcscmp(cls, L"Shell_SecondaryTrayWnd"))
+            return FALSE;  // the desktop or the taskbar: no window here
+          RECT cr;
+          GetClientRect(w, &cr);
+          POINT a{cr.left, cr.top}, b{cr.right, cr.bottom};
+          ClientToScreen(w, &a);
+          ClientToScreen(w, &b);
+          RECT r{max(a.x, frame.left), max(a.y, frame.top), min(b.x, frame.right), min(b.y, frame.bottom)};
+          if (validBox(r)) c->out = r;
+          return FALSE;
+        },
+        (LPARAM)&c);
+    return c.out;
+  }
+
+  RECT clampDesk(RECT r) {
+    r.left = max(r.left, desk.left);
+    r.top = max(r.top, desk.top);
+    r.right = min(r.right, desk.right);
+    r.bottom = min(r.bottom, desk.bottom);
+    return r;
+  }
+
+  int buttonAt(float x, float y) {
+    if (saveB.Contains(x, y)) return 1;
+    if (cancelB.Contains(x, y)) return 2;
+    return 0;
+  }
+
+  LRESULT handle(UINT m, WPARAM wp, LPARAM lp) {
+    switch (m) {
+      case WM_TIMER:
+        if (dirty) render();
+        return 0;
+      case WM_SETCURSOR: {
+        POINT pt;
+        GetCursorPos(&pt);
+        bool overPanel = panel.Contains((REAL)(pt.x - desk.left), (REAL)(pt.y - desk.top));
+        SetCursor(LoadCursor(nullptr, overPanel && !dragging ? IDC_ARROW : IDC_CROSS));
+        return TRUE;
+      }
+      case WM_MOUSEMOVE: {
+        POINT pt;
+        GetCursorPos(&pt);
+        float lx = (float)(pt.x - desk.left), ly = (float)(pt.y - desk.top);
+        if (dragging) {
+          RECT r{min(anchor.x, pt.x), min(anchor.y, pt.y), max(anchor.x, pt.x), max(anchor.y, pt.y)};
+          sel = clampDesk(r);
+          dirty = true;
+        } else {
+          int h = buttonAt(lx, ly);
+          RECT hw = panel.Contains(lx, ly) ? RECT{} : windowAt(pt);
+          if (h != hover || !EqualRect(&hw, &hoverWin)) hover = h, hoverWin = hw, dirty = true;
+        }
+        return 0;
+      }
+      case WM_LBUTTONDOWN: {
+        POINT pt;
+        GetCursorPos(&pt);
+        float lx = (float)(pt.x - desk.left), ly = (float)(pt.y - desk.top);
+        if (panel.Contains(lx, ly)) {
+          int b = buttonAt(lx, ly);
+          if (b == 1 && validBox(sel)) close(true);
+          else if (b == 2) close(false);
+          return 0;
+        }
+        anchor = pt;
+        dragging = true;
+        SetCapture(hwnd);
+        return 0;
+      }
+      case WM_LBUTTONUP: {
+        if (!dragging) return 0;
+        dragging = false;
+        ReleaseCapture();
+        POINT pt;
+        GetCursorPos(&pt);
+        if (abs(pt.x - anchor.x) < 6 && abs(pt.y - anchor.y) < 6) {
+          // a click: use the window under it
+          RECT w = windowAt(pt);
+          sel = validBox(w) ? clampDesk(w) : RECT{};
+        } else if (!validBox(sel)) {
+          sel = RECT{};
+        }
+        dirty = true;
+        return 0;
+      }
+      case WM_RBUTTONUP:
+        close(false);
+        return 0;
+      case WM_KEYDOWN:
+        if (wp == VK_ESCAPE) close(false);
+        else if (wp == VK_RETURN && validBox(sel)) close(true);
+        return 0;
+      case WM_ACTIVATE:
+        return 0;
+    }
+    return DefWindowProcW(hwnd, m, wp, lp);
+  }
+
+  static LRESULT CALLBACK proc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
+    AreaPicker* self;
+    if (m == WM_NCCREATE) {
+      self = (AreaPicker*)((CREATESTRUCTW*)lp)->lpCreateParams;
+      SetWindowLongPtrW(h, GWLP_USERDATA, (LONG_PTR)self);
+      self->hwnd = h;
+    }
+    self = (AreaPicker*)GetWindowLongPtrW(h, GWLP_USERDATA);
+    if (!self || !self->hwnd) return DefWindowProcW(h, m, wp, lp);
+    return self->handle(m, wp, lp);
+  }
+};
+static AreaPicker gPicker;
+
+// Opens the picker; when saved, `done` gets the box.
+static void pickArea(const tp::Area& start, std::function<void(tp::Area)> done) {
+  if (gPicker.hwnd) {
+    SetForegroundWindow(gPicker.hwnd);
+    return;
+  }
+  gPicker.open(start, done);
+}
+
+// Main window and Global profile: use a custom area (picked now if there's none yet).
+static void setMainArea(bool custom, bool pickNew) {
+  tp::Area a;
+  {
+    std::lock_guard<std::mutex> l(gSetMu);
+    a = gSet.area;
+  }
+  if (custom && (pickNew || !a.valid())) {
+    pickArea(a, [](tp::Area na) {
+      {
+        std::lock_guard<std::mutex> l(gSetMu);
+        gSet.area = na;
+        gSet.customArea = true;
+        gSet.save();
+      }
+      gAreaFull = false;
+      tp::Log::get().pc("Custom pen area " + std::to_string(na.w()) + " x " + std::to_string(na.h()));
+      applyMonitor();
+      redrawAll();
+    });
+    return;
+  }
+  {
+    std::lock_guard<std::mutex> l(gSetMu);
+    gSet.customArea = custom;
+    gSet.save();
+  }
+  gAreaFull = false;
+  applyMonitor();
+  redrawAll();
+}
+
+// Tablet button "Switch area": custom area <-> whole monitor.
+static void switchArea() {
+  PenTarget t = penTarget();
+  if (!t.hasCustom) {
+    PostMessageW(gHidden, WM_TP_AREANONE, 0, 0);
+    return;
+  }
+  gAreaFull = !gAreaFull;
+  tp::Log::get().pc(gAreaFull ? "Switch area: whole monitor" : "Switch area: custom area");
+  applyMonitor();
+  PostMessageW(gHidden, WM_TP_STATE, 0, 0);
+}
 
 struct PairWindow : TpWindow {
   std::wstring device, code;
@@ -891,10 +1444,7 @@ struct PairedWindow : TpWindow {
 
 // ================================================================ profiles + the app in front
 
-static tp::ProfileStore gProfiles;
-static std::mutex gProfMu;
 static tp::PenMapper gMapper;
-static std::atomic<int> gActive{0};           // profile in use
 static std::wstring gDataDir;                 // %APPDATA%\Slate
 static std::atomic<float> gLastRaw{-1.f};     // newest pen force from the tablet, before the curve
 static std::atomic<float> gLastOut{0.f};      // ... and after it
@@ -1029,6 +1579,7 @@ static void useProfile(int idx) {
   bool changed = idx != gActive;
   gActive = idx;
   gMapper.setProfile(p);
+  applyMonitor();  // the app may have its own pen area
   if (gServer) gServer->setButtons(buttonsOf(p));
   if (changed) {
     tp::Log::get().pc("Using " + (idx == 0 ? std::string("Global defaults") : p.name));
@@ -1154,13 +1705,13 @@ static int iconIdByName(const std::string& n) {
       {"zoomin", icons::I_zoomin}, {"zoomout", icons::I_zoomout}, {"rotate", icons::I_rotate}, {"flip", icons::I_flip},
       {"layers", icons::I_layers}, {"select", icons::I_select}, {"lasso", icons::I_lasso}, {"move", icons::I_move},
       {"transform", icons::I_transform}, {"save", icons::I_save}, {"sizeup", icons::I_sizeup}, {"sizedown", icons::I_sizedown},
-      {"swap", icons::I_swap}, {"play", icons::I_play}, {"star", icons::I_star}};
+      {"swap", icons::I_swap}, {"play", icons::I_play}, {"star", icons::I_star}, {"area", icons::I_area}};
   for (auto& m : map) if (n == m.first) return m.second;
   return -1;
 }
 static const char* kGrid[] = {"undo", "redo", "brush", "pencil", "eraser", "eyedropper", "bucket", "hand", "zoomin",
                               "zoomout", "rotate", "flip", "layers", "select", "lasso", "move", "transform", "save",
-                              "sizeup", "sizedown", "swap", "play", "star"};
+                              "sizeup", "sizedown", "swap", "play", "star", "area"};
 
 static std::wstring iconLabel(const std::string& id) {
   static const std::pair<const char*, str::Id> map[] = {
@@ -1171,6 +1722,7 @@ static std::wstring iconLabel(const std::string& id) {
       {"transform", str::icon_transform}, {"save", str::icon_save}, {"sizeup", str::icon_sizeup}, {"sizedown", str::icon_sizedown},
       {"swap", str::icon_swap}, {"play", str::icon_play}, {"star", str::icon_star}};
   for (auto& m : map) if (id == m.first) return S(m.second);
+  if (id == "area") return S(str::area_switch);
   return W(id);
 }
 
@@ -1298,8 +1850,8 @@ struct PenSettingsWindow : TpWindow {
 
     // tabs
     float tx = 28;
-    for (int i = 0; i < 2; i++) {
-      std::wstring l = S(i == 0 ? str::pset_tab_pressure : str::pset_tab_buttons);
+    for (int i = 0; i < 3; i++) {
+      std::wstring l = S(i == 0 ? str::pset_tab_pressure : i == 1 ? str::pset_tab_buttons : str::pset_tab_area);
       float w = p.measure(l, 14, true) + 4;
       bool on = page == i;
       p.text(l, 14, true, on ? C_TEXT : 0xFF8A8A93, RectF(tx, 194, w + 4, 40));
@@ -1310,7 +1862,8 @@ struct PenSettingsWindow : TpWindow {
     p.fill(RectF(0, 234, dipW, 1), 0xFF1F1F24);
 
     if (page == 0) paintPressure(p, pr);
-    else paintButtons(p, pr);
+    else if (page == 1) paintButtons(p, pr);
+    else paintArea(p, pr);
     paintReadouts(p, all);
 
     if (dlg != NONE) paintDialog(p, pr);
@@ -1482,7 +2035,7 @@ struct PenSettingsWindow : TpWindow {
         p.icon(ic, nx, ry + 13, 20, on ? C_TEXT : 0xFF6E6E78);
         nx += 32;
       }
-      std::wstring chip = s.empty() ? S(str::set_slot_setshortcut) : keysText(s.mods, s.keyLabel);
+      std::wstring chip = s.empty() ? S(str::set_slot_setshortcut) : s.vk == tp::kVkSwitchArea ? S(str::area_switch) : keysText(s.mods, s.keyLabel);
       float cw = p.measure(chip, 12, false) + 16;
       p.text(slotTitle(s), 14, true, on ? C_TEXT : 0xFF9A9AA3, RectF(nx, ry, colW - (nx - rx) - cw - 80, 46));
       RectF cr(rx + colW - 62 - cw, ry + 12, cw, 22);
@@ -1492,6 +2045,133 @@ struct PenSettingsWindow : TpWindow {
       toggle(p, rx + colW - 50, ry + 23, on, 60 + i);
       ry += 54;
     }
+  }
+
+  // ---------------------------------------------------------------- pen area tab
+  void paintArea(Painter& p, const tp::Profile& pr) {
+    float top = 253, x = 28, w = dipW - 56;
+    bool global = sel == 0;
+    bool mainCustom;
+    tp::Area mainArea;
+    std::wstring dev;
+    {
+      std::lock_guard<std::mutex> l(gSetMu);
+      mainCustom = gSet.customArea && gSet.area.valid();
+      mainArea = gSet.area;
+      dev = gSet.monitor;
+    }
+    // what this profile maps to
+    int opt;  // index of the selected option
+    bool custom;
+    tp::Area area;
+    if (global) {
+      opt = mainCustom ? 1 : 0;
+      custom = mainCustom, area = mainArea;
+    } else {
+      opt = pr.areaMode;
+      custom = pr.areaMode == tp::AREA_CUSTOM ? pr.area.valid() : pr.areaMode == tp::AREA_MAIN ? mainCustom : false;
+      area = pr.areaMode == tp::AREA_CUSTOM ? pr.area : mainArea;
+    }
+    p.text(S(str::win_monitor_section), 11, true, C_TEXT3, RectF(x, top, w, 16));
+    float y = top + 26;
+    std::vector<str::Id> opts;
+    if (global) opts = {str::area_whole, str::area_custom};
+    else opts = {str::pset_area_main, str::area_whole, str::area_custom};
+    float cw = p.measure(S(str::area_choose), 13, true) + 32;
+    float segW = min(w - cw - 12, 150.f * opts.size());
+    RectF seg(x, y, segW, 46);
+    p.fill(seg, 0xFF17171B, 10);
+    float ow = (segW - 8) / opts.size();
+    for (size_t i = 0; i < opts.size(); i++) {
+      RectF o(x + 4 + i * ow, y + 4, ow - (i + 1 < opts.size() ? 4 : 0), 38);
+      bool on = (int)i == opt;
+      if (on) p.fill(o, 0xFF2E2E36, 7);
+      else if (hover == 70 + (int)i) p.fill(o, 0xFF202026, 7);
+      p.text(S(opts[i]), 13, on, on ? 0xFFFFFFFE : C_TEXT2, o, 1);
+      add(o, 70 + (int)i);
+    }
+    button(p, RectF(x + segW + 12, y + 3, cw, 40), S(str::area_choose), 75, false);
+    y += 46 + 18;
+    // the desktop, with the area this profile uses
+    float mh = 190;
+    RectF map(x, y, w, mh);
+    p.fill(map, C_TITLE, 10);
+    p.stroke(map, C_LINE, 10);
+    auto mons = listMonitors();
+    Monitor selMon = pickMonitor(dev);
+    if (!mons.empty()) {
+      LONG l = mons[0].rc.left, t = mons[0].rc.top, r = mons[0].rc.right, b = mons[0].rc.bottom;
+      for (auto& m : mons) { l = min(l, m.rc.left); t = min(t, m.rc.top); r = max(r, m.rc.right); b = max(b, m.rc.bottom); }
+      float sc = min((w - 40) / (float)(r - l), (mh - 40) / (float)(b - t));
+      float ox = x + (w - (r - l) * sc) / 2, oy = y + (mh - (b - t) * sc) / 2;
+      std::vector<RectF> tiles;
+      for (auto& m : mons) {
+        RectF mr(ox + (m.rc.left - l) * sc + 3, oy + (m.rc.top - t) * sc + 3, (m.rc.right - m.rc.left) * sc - 6, (m.rc.bottom - m.rc.top) * sc - 6);
+        tiles.push_back(mr);
+        bool on = !custom && m.device == selMon.device;
+        p.fill(mr, on ? 0xFF1B2A3D : C_BTN, 6);
+        p.stroke(mr, on ? C_ACCENT : C_BTN_BORDER, 6, on ? 2.f : 1.f);
+        p.text(std::to_wstring(m.number), 18, true, on ? 0xFFFFFFFE : C_TEXT2, mr, 1);
+      }
+      if (custom) drawAreaOnMap(p, RectF(ox + (area.l - l) * sc, oy + (area.t - t) * sc, area.w() * sc, area.h() * sc), tiles);
+    }
+    y += mh + 10;
+    std::string line = custom ? tp::fmt(S8(str::area_line), {{"w", std::to_string(area.w())}, {"h", std::to_string(area.h())}})
+                              : tp::fmt(S8(selMon.primary ? str::win_monitor_line_main : str::win_monitor_line),
+                                        {{"n", std::to_string(selMon.number)}, {"w", std::to_string(selMon.rc.right - selMon.rc.left)},
+                                         {"h", std::to_string(selMon.rc.bottom - selMon.rc.top)}});
+    p.text(W(line), 13, false, C_TEXT2, RectF(x, y, w, 18));
+    y += 18 + 16;
+    std::wstring note = global ? S(str::pset_area_global) : W(tp::fmt(S8(str::pset_area_app), {{"app", pr.name}}));
+    float nh = p.textHeight(note, 13, false, w);
+    p.text(note, 13, false, C_TEXT, RectF(x, y, w, nh + 2), 0, true, false);
+    y += nh + 8;
+    float th = p.textHeight(S(str::pset_area_tip), 12, false, w);
+    p.text(S(str::pset_area_tip), 12, false, 0xFF8A8A93, RectF(x, y, w, th + 2), 0, true, false);
+  }
+
+  void areaOption(int i) {
+    if (sel == 0) {
+      setMainArea(i == 1, false);
+      return;
+    }
+    tp::Profile pr = prof();
+    int mode = i;  // AREA_MAIN, AREA_MONITOR, AREA_CUSTOM
+    if (mode == tp::AREA_CUSTOM && !pr.area.valid()) {
+      chooseAppArea();
+      return;
+    }
+    gAreaFull = false;
+    edit([mode](tp::Profile& p) { p.areaMode = mode; });
+  }
+
+  void chooseAppArea() {
+    if (sel == 0) {
+      setMainArea(true, true);
+      return;
+    }
+    tp::Profile pr = prof();
+    tp::Area start = pr.area;
+    if (!start.valid()) {
+      std::lock_guard<std::mutex> l(gSetMu);
+      start = gSet.area;
+    }
+    int idx = sel;
+    std::string exe = pr.exe;
+    pickArea(start, [this, idx, exe](tp::Area a) {
+      {
+        std::lock_guard<std::mutex> l(gProfMu);
+        if (idx >= (int)gProfiles.list.size() || gProfiles.list[idx].exe != exe) return;
+        gProfiles.list[idx].areaMode = tp::AREA_CUSTOM;
+        gProfiles.list[idx].area = a;
+      }
+      saveProfiles();
+      gAreaFull = false;
+      if (gActive == idx) useProfile(idx);
+      tp::Log::get().pc("Pen area for " + exe + ": " + std::to_string(a.w()) + " x " + std::to_string(a.h()));
+      redraw();
+      if (hwnd) SetForegroundWindow(hwnd);
+    });
   }
 
   void paintReadouts(Painter& p, const std::vector<tp::Profile>& all) {
@@ -1600,7 +2280,7 @@ struct PenSettingsWindow : TpWindow {
       button(p, RectF(bx - 230, dlgBox.Y + 112, 110, 40), S(str::pset_remove_no), 800, false);
     } else if (dlg == SLOT || dlg == PENKEY) {
       bool full = dlg == SLOT;
-      float h = full ? 520 : 230;
+      float h = full ? 574 : 230;
       dlgBox = RectF((dipW - 520) / 2, (dipH - h) / 2, 520, h);
       box(p);
       float x = dlgBox.X + 24, w = dlgBox.Width - 48, y = dlgBox.Y + 22;
@@ -1631,15 +2311,22 @@ struct PenSettingsWindow : TpWindow {
         p.text(S(str::sc_name_help), 12, false, 0xFF8A8A93, RectF(x, y, w, 16));
         y += 28;
       }
-      p.text(S(str::sc_keys_label), 13, true, C_TEXT2, RectF(x, y, w, 18));
+      bool sw = full && draft.vk == tp::kVkSwitchArea;
+      if (full) {
+        p.text(S(str::area_switch_toggle), 13, true, C_TEXT2, RectF(x, y, w - 60, 40));
+        toggle(p, x + w - 44, y + 20, sw, 965);
+        y += 40 + 8;
+      }
+      p.text(S(str::sc_keys_label), 13, true, sw ? 0xFF5E5E66 : C_TEXT2, RectF(x, y, w, 18));
       y += 24;
       RectF kb(x, y, w, 40);
-      p.fill(kb, 0xFF1A1A1F, 8);
-      p.stroke(kb, capturing ? C_ACCENT : 0xFF34343C, 8, capturing ? 2.f : 1.f);
-      std::wstring kt = capturing ? S(str::sc_keys_press) : draft.vk ? keysText(draft.mods, draft.keyLabel) : S(str::sc_keys_key_hint);
-      bool strong = !capturing && draft.vk;
-      p.text(kt, 14, strong, strong ? C_TEXT : 0xFF8A8A93, RectF(x + 12, y, w - 24, 40));
-      add(kb, 960);
+      p.fill(kb, sw ? 0xFF141417 : 0xFF1A1A1F, 8);
+      p.stroke(kb, capturing ? C_ACCENT : sw ? 0xFF24242A : 0xFF34343C, 8, capturing ? 2.f : 1.f);
+      std::wstring kt = sw ? S(str::area_switch_help)
+                           : capturing ? S(str::sc_keys_press) : draft.vk ? keysText(draft.mods, draft.keyLabel) : S(str::sc_keys_key_hint);
+      bool strong = !sw && !capturing && draft.vk;
+      p.text(kt, sw ? 12.5f : 14, strong, strong ? C_TEXT : 0xFF8A8A93, RectF(x + 12, y, w - 24, 40));
+      if (!sw) add(kb, 960);
       float by = dlgBox.Y + dlgBox.Height - 62;
       float bx = dlgBox.X + dlgBox.Width - 24;
       button(p, RectF(bx - 110, by, 110, 40), S(str::sc_btn_save), 971, true);
@@ -1778,8 +2465,12 @@ struct PenSettingsWindow : TpWindow {
       edit([](tp::Profile& p) { p.curve = tp::Curve(); });
     } else if (id == 4) {
       clearLayer();
-    } else if (id == 10 || id == 11) {
+    } else if (id >= 10 && id <= 12) {
       page = id - 10;
+    } else if (id >= 70 && id <= 72) {
+      areaOption(id - 70);
+    } else if (id == 75) {
+      chooseAppArea();
     } else if (id >= 300 && id < 400) {
       sel = id - 300;
       selPt = -1;
@@ -1839,6 +2530,17 @@ struct PenSettingsWindow : TpWindow {
     } else {
       if (id >= 900 && id < 900 + (int)(sizeof kGrid / sizeof kGrid[0])) draft.icon = kGrid[id - 900];
       else if (id == 960) { capturing = true; SetFocus(hwnd); }
+      else if (id == 965) {
+        if (draft.vk == tp::kVkSwitchArea) {
+          draft.vk = 0, draft.mods = 0, draft.keyLabel.clear();
+          capturing = true;
+          SetFocus(hwnd);
+        } else {
+          draft.vk = tp::kVkSwitchArea, draft.mods = 0, draft.keyLabel = "Switch area";
+          capturing = false;
+          if (draft.icon.empty() || draft.icon == "brush") draft.icon = "area";
+        }
+      }
       else if (id == 970 || id == 999) closeDialog();
       else if (id == 972) {
         int i = editSlot;
@@ -2330,6 +3032,64 @@ static float drawJustified(Painter& p, const std::wstring& text, float px, ARGB 
   return yy - y;
 }
 
+// ================================================================ update check
+// Reads the itch.io devlog and the VERSION file on GitHub; never downloads or installs anything.
+enum UpdState { UPD_IDLE, UPD_CHECKING, UPD_LATEST, UPD_FOUND, UPD_FAILED };
+static std::atomic<int> gUpdState{UPD_IDLE};
+static std::string gUpdNotified;  // version we already showed a notification for
+
+static std::string httpGet(const std::wstring& url) {
+  std::string out;
+  URL_COMPONENTS u{sizeof u};
+  wchar_t host[256], path[1024];
+  u.lpszHostName = host;
+  u.dwHostNameLength = 256;
+  u.lpszUrlPath = path;
+  u.dwUrlPathLength = 1024;
+  if (!WinHttpCrackUrl(url.c_str(), 0, 0, &u)) return out;
+  std::wstring ua = L"Slate/" + W(kVersion) + L" (Windows; update check)";
+  HINTERNET ses = WinHttpOpen(ua.c_str(), WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+  if (!ses) ses = WinHttpOpen(ua.c_str(), WINHTTP_ACCESS_TYPE_DEFAULT_PROXY, WINHTTP_NO_PROXY_NAME, WINHTTP_NO_PROXY_BYPASS, 0);
+  if (!ses) return out;
+  WinHttpSetTimeouts(ses, 8000, 8000, 8000, 10000);
+  HINTERNET con = WinHttpConnect(ses, host, u.nPort, 0);
+  HINTERNET req = con ? WinHttpOpenRequest(con, L"GET", path, nullptr, WINHTTP_NO_REFERER, WINHTTP_DEFAULT_ACCEPT_TYPES,
+                                           u.nScheme == INTERNET_SCHEME_HTTPS ? WINHTTP_FLAG_SECURE : 0)
+                      : nullptr;
+  if (req && WinHttpSendRequest(req, WINHTTP_NO_ADDITIONAL_HEADERS, 0, WINHTTP_NO_REQUEST_DATA, 0, 0, 0) && WinHttpReceiveResponse(req, nullptr)) {
+    DWORD status = 0, len = sizeof status;
+    WinHttpQueryHeaders(req, WINHTTP_QUERY_STATUS_CODE | WINHTTP_QUERY_FLAG_NUMBER, WINHTTP_HEADER_NAME_BY_INDEX, &status, &len, WINHTTP_NO_HEADER_INDEX);
+    if (status == 200) {
+      char buf[8192];
+      DWORD got = 0;
+      while (out.size() < (4u << 20) && WinHttpReadData(req, buf, sizeof buf, &got) && got) out.append(buf, got);
+    }
+  }
+  if (req) WinHttpCloseHandle(req);
+  if (con) WinHttpCloseHandle(con);
+  WinHttpCloseHandle(ses);
+  return out;
+}
+
+// manual: from the About button (no notification, just the result there).
+static void checkUpdates(bool manual) {
+  int expected = gUpdState;
+  if (expected == UPD_CHECKING) return;
+  gUpdState = UPD_CHECKING;
+  std::thread([manual] {
+    std::string page = httpGet(W(tp::kDevlogUrl)), file = httpGet(W(tp::kVersionUrl));
+    std::string v = tp::pickUpdate(kVersion, page, file);
+    bool failed = tp::highestSlateVersion(page).empty() && tp::versionFileValue(file).empty();
+    {
+      std::lock_guard<std::mutex> l(gUpdMu);
+      gUpdate = v;
+    }
+    gUpdState = !v.empty() ? UPD_FOUND : failed ? UPD_FAILED : UPD_LATEST;
+    tp::Log::get().pc(!v.empty() ? "Update check: Slate " + v + " is available" : failed ? "Update check: couldn't reach itch.io or GitHub" : "Update check: up to date");
+    PostMessageW(gHidden, WM_TP_UPDATE, manual ? 1 : 0, 0);
+  }).detach();
+}
+
 struct AboutWindow : TpWindow {
   AboutWindow() { dipW = 560; dipH = 826; }
   void paint(Painter& p) override {
@@ -2352,13 +3112,42 @@ struct AboutWindow : TpWindow {
     y += drawJustified(p, S(str::about_description), 14, 0xFFD4D4DB, x, y, w, 21.5f, 10, true) + 6;
     p.text(S(str::about_license), 13, false, C_TEXT2, RectF(x, y, w, 18));
     y += 18 + 14;
-    // Update check: wired up for release (GitHub Releases, never installs by itself). Off until then.
-    float uw = p.measure(S(str::about_update_check), 13, true) + 32;
-    RectF ub(x, y, uw, 38);
-    p.fill(ub, 0xFF141417, 8);
-    p.stroke(ub, 0xFF26262C, 8);
-    p.text(S(str::about_update_check), 13, true, 0xFF6E6E78, ub, 1);
-    p.text(S(str::about_update_soon), 12, false, 0xFF8A8A93, RectF(x + uw + 12, y, w - uw - 12, 38));
+    // update check
+    {
+      float uw = p.measure(S(str::about_update_check), 13, true) + 32;
+      int st = gUpdState;
+      button(p, RectF(x, y, uw, 38), S(st == UPD_CHECKING ? str::about_update_checking : str::about_update_check), 3, false);
+      std::string v;
+      {
+        std::lock_guard<std::mutex> l(gUpdMu);
+        v = gUpdate;
+      }
+      float rx = x + uw + 12;
+      if (st == UPD_FOUND && !v.empty()) {
+        float dw = p.measure(S(str::about_update_download), 13, true) + 28;
+        p.text(W(tp::fmt(S8(str::about_update_available), {{"version", v}})), 13, true, C_TEXT, RectF(rx, y, w - uw - 12 - dw - 10, 38));
+        button(p, RectF(x + w - dw, y, dw, 38), S(str::about_update_download), 6, true);
+      } else if (st == UPD_LATEST || st == UPD_FAILED) {
+        p.text(S(st == UPD_LATEST ? str::about_update_latest : str::about_update_failed), 13, false, C_TEXT2, RectF(rx, y, w - uw - 12, 38));
+      }
+      y += 38 + 8;
+      bool autoOn;
+      {
+        std::lock_guard<std::mutex> l(gSetMu);
+        autoOn = gSet.updateCheck;
+      }
+      p.text(S(str::about_update_startup), 14, false, C_TEXT, RectF(x, y, w - 60, 40));
+      toggle(p, x + w - 44, y + 20, autoOn, 4);
+      y += 40;
+      float wh = p.textHeight(S(str::about_update_where), 12, false, w);
+      p.text(S(str::about_update_where), 12, false, 0xFF8A8A93, RectF(x, y, w, wh + 2), 0, true, false);
+      y += wh + 14;
+      // Support Slate
+      float sw = p.measure(S(str::about_support), 13, true) + 32;
+      button(p, RectF(x, y, sw, 38), S(str::about_support), 5, false);
+      float nh = p.textHeight(S(str::about_support_note), 12.5f, false, w - sw - 14);
+      p.text(S(str::about_support_note), 12.5f, false, C_TEXT2, RectF(x + sw + 14, y + max(0.f, (38 - nh) / 2), w - sw - 14, nh + 2), 0, true, false);
+    }
     y += 38 + 16;
     p.fill(RectF(x, y, w, 1), 0xFF1F1F24);
     y += 16;
@@ -2370,16 +3159,36 @@ struct AboutWindow : TpWindow {
       y += h + 4;
     }
     float bw = p.measure(S(str::about_licenses), 13, true) + 32;
+    float need = y + 16 + 40 + 24;
+    if (std::fabs(need - dipH) > 1) {
+      wantH = need;
+      PostMessageW(hwnd, WM_APP + 50, 0, 0);
+    }
     button(p, RectF(x, dipH - 64, bw, 40), S(str::about_licenses), 1, false);
+  }
+  float wantH = 0;
+  bool msg(UINT m, WPARAM, LPARAM, LRESULT& res) override {
+    if (m != WM_APP + 50 || wantH <= 0) return false;
+    resize(dipW, wantH);
+    wantH = 0;
+    res = 0;
+    return true;
   }
   void click(int id) override {
     if (id == 1) {
       std::wstring f = gExeDir + L"\\THIRD-PARTY-NOTICES.txt";
       if (GetFileAttributesW(f.c_str()) == INVALID_FILE_ATTRIBUTES) f = gExeDir;
       ShellExecuteW(hwnd, L"open", f.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-    } else if (id == 2) {
-      ShellExecuteW(hwnd, L"open", L"https://bigdamnhero6.itch.io/slate-tablet", nullptr, nullptr, SW_SHOWNORMAL);
+    } else if (id == 2 || id == 5 || id == 6) {
+      ShellExecuteW(hwnd, L"open", W(tp::kItchPage).c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+    } else if (id == 3) {
+      checkUpdates(true);
+    } else if (id == 4) {
+      std::lock_guard<std::mutex> l(gSetMu);
+      gSet.updateCheck = !gSet.updateCheck;
+      gSet.save();
     }
+    redraw();
   }
 };
 static AboutWindow* gAbout;
@@ -2596,12 +3405,14 @@ static void trayMenu(HWND h) {
     auto& mo = mons[i];
     std::string t = S8(mo.primary ? str::tray_menu_monitor_item_main : str::tray_menu_monitor_item);
     t = tp::fmt(t, {{"n", std::to_string(mo.number)}, {"w", std::to_string(mo.rc.right - mo.rc.left)}, {"h", std::to_string(mo.rc.bottom - mo.rc.top)}});
-    AppendMenuW(sub, MF_STRING | (mo.device == cur.device ? MF_CHECKED : 0), 200 + i, W(t).c_str());
+    AppendMenuW(sub, MF_STRING | (mo.device == cur.device && !penTarget().custom ? MF_CHECKED : 0), 200 + i, W(t).c_str());
   }
   AppendMenuW(m, MF_STRING, 1, S(str::tray_menu_open).c_str());
   AppendMenuW(m, MF_POPUP, (UINT_PTR)sub, S(str::tray_menu_monitor).c_str());
+  if (penTarget().hasCustom) AppendMenuW(m, MF_STRING | (gAreaFull ? 0 : MF_CHECKED), 6, S(str::area_custom).c_str());
   AppendMenuW(m, MF_STRING, 2, S(str::tray_menu_pensettings).c_str());
   AppendMenuW(m, MF_STRING, 5, S(str::web_btn).c_str());
+  AppendMenuW(m, MF_STRING, 7, S(str::win_btn_help).c_str());
   AppendMenuW(m, MF_STRING | (getStartup() ? MF_CHECKED : 0), 3, S(str::tray_menu_startup).c_str());
   AppendMenuW(m, MF_SEPARATOR, 0, nullptr);
   AppendMenuW(m, MF_STRING, 4, S(str::tray_menu_quit).c_str());
@@ -2615,12 +3426,16 @@ static void trayMenu(HWND h) {
   else if (r == 3) setStartup(!getStartup());
   else if (r == 4) quitApp();
   else if (r == 5) openWeb();
+  else if (r == 7) openHelp();
+  else if (r == 6) switchArea();
   else if (r >= 200 && r < 200 + (int)mons.size()) {
     {
       std::lock_guard<std::mutex> l(gSetMu);
       gSet.monitor = mons[r - 200].device;
+      gSet.customArea = false;
       gSet.save();
     }
+    gAreaFull = false;
     applyMonitor();
   }
   gMain->redraw();
@@ -2628,7 +3443,6 @@ static void trayMenu(HWND h) {
 
 // ================================================================ platform bridge
 
-static HWND gHidden;  // message-only window for cross-thread events + tray
 
 struct WinPlatform : tp::Platform {
   void onPen(const tp::PenState& p) override {
@@ -2648,7 +3462,8 @@ struct WinPlatform : tp::Platform {
       if (index < 0 || index >= 5) return;
       s = gProfiles.list[a].slots[index];
     }
-    if (s.vk) gInj.key(s.mods, s.vk);
+    if (s.vk == tp::kVkSwitchArea) switchArea();
+    else if (s.vk) gInj.key(s.mods, s.vk);
   }
   void onTouch(const tp::TouchPoint* pts, int n) override { gInj.touch(pts, n); }
   void onKey(int mods, int vk) override { gInj.key(mods, vk); }
@@ -2763,6 +3578,22 @@ static LRESULT CALLBACK hiddenProc(HWND h, UINT m, WPARAM wp, LPARAM lp) {
     case WM_TP_LOG:
       if (gLogWin && IsWindowVisible(gLogWin->hwnd)) gLogWin->redraw();
       return 0;
+    case WM_TP_UPDATE: {
+      std::string v;
+      {
+        std::lock_guard<std::mutex> l(gUpdMu);
+        v = gUpdate;
+      }
+      if (!v.empty() && wp == 0 && v != gUpdNotified) {
+        gUpdNotified = v;
+        showBalloon(W(tp::fmt(S8(str::update_notify_title), {{"version", v}})), S(str::update_notify_body));
+      }
+      redrawAll();
+      return 0;
+    }
+    case WM_TP_AREANONE:
+      showBalloon(S(str::area_switch), S(str::area_switch_none));
+      return 0;
   }
   return DefWindowProcW(h, m, wp, lp);
 }
@@ -2827,13 +3658,7 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR cmd, int) {
 
   CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
   {
-    wchar_t* appdata = _wgetenv(L"APPDATA");
-    std::wstring base = std::wstring(appdata ? appdata : L".");
-    gDataDir = base + L"\\Slate";
-    // Keep settings, profiles and the log from before the app was renamed.
-    if (GetFileAttributesW(gDataDir.c_str()) == INVALID_FILE_ATTRIBUTES)
-      MoveFileW((base + L"\\TabletProject").c_str(), gDataDir.c_str());
-    CreateDirectoryW(gDataDir.c_str(), nullptr);
+    gDataDir = dataDir();  // %APPDATA%\\Slate, or the Data folder of a portable copy
   }
   tp::Log::get().setFile(U8(gDataDir + L"\\log.txt"), std::string("Slate ") + kVersion);
   installCrashRecorder();
@@ -2886,6 +3711,14 @@ int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, LPWSTR cmd, int) {
   gMain = new MainWindow();
   createTpWindow(gMain, L"Slate", false);
   addTray(gHidden);
+  {
+    bool check;
+    {
+      std::lock_guard<std::mutex> l(gSetMu);
+      check = gSet.updateCheck;
+    }
+    if (check) checkUpdates(false);
+  }
 
   wchar_t host[256];
   DWORD hl = 256;

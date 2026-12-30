@@ -19,6 +19,7 @@ tests/harness
 tests/curve_test
 tests/store_test
 tests/log_test
+tests/update_test
 tests/jt/out/
 tests/*.txt
 

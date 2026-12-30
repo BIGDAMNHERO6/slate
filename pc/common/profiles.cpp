@@ -1,3 +1,4 @@
+#include <cctype>
 #include "profiles.h"
 
 #include <algorithm>
@@ -161,6 +162,7 @@ bool ProfileStore::save(const std::string& path) const {
       }
       f << pl << "\n";
     }
+    f << "area=" << p.areaMode << " " << p.area.l << " " << p.area.t << " " << p.area.r << " " << p.area.b << "\n";
     f << "pen=" << p.penMode << " " << p.penMods << " " << p.penVk << "\npenkey=" << esc(p.penKeyLabel) << "\n";
     for (int i = 0; i < 5; i++) {
       const Slot& s = p.slots[i];
@@ -214,6 +216,10 @@ bool ProfileStore::load(const std::string& path) {
       float x, y;
       while (is >> x >> y) pts.push_back({x, y});
       if (pts.size() >= 2) p.curve.pts = pts;
+    }
+    else if (k == "area") {
+      is >> p.areaMode >> p.area.l >> p.area.t >> p.area.r >> p.area.b;
+      if (p.areaMode < AREA_MAIN || p.areaMode > AREA_CUSTOM) p.areaMode = AREA_MAIN;
     }
     else if (k == "pen") is >> p.penMode >> p.penMods >> p.penVk;
     else if (k == "penkey") p.penKeyLabel = unesc(v);
@@ -423,6 +429,96 @@ std::string keyLabel(int mods, const std::string& key, const char* ctrl, const c
   if (mods & 2) s += std::string(shift) + "+";
   if (mods & 4) s += std::string(alt) + "+";
   return s + key;
+}
+
+// ---------------------------------------------------------------- update check
+const char* kItchPage = "https://bigdamnhero6.itch.io/slate-tablet";
+const char* kDevlogUrl = "https://bigdamnhero6.itch.io/slate-tablet/devlog";
+const char* kVersionUrl = "https://raw.githubusercontent.com/BIGDAMNHERO6/slate/main/VERSION";
+
+static bool isDigit(char c) { return c >= '0' && c <= '9'; }
+
+// Reads "X.Y" or "X.Y.Z" at s[i]; returns the length read (0 = not a version).
+static size_t readVersion(const std::string& s, size_t i, int out[3]) {
+  size_t start = i;
+  int parts = 0;
+  out[0] = out[1] = out[2] = 0;
+  while (parts < 3) {
+    if (i >= s.size() || !isDigit(s[i])) break;
+    long v = 0;
+    size_t d = 0;
+    while (i < s.size() && isDigit(s[i]) && d < 6) v = v * 10 + (s[i++] - '0'), d++;
+    if (i < s.size() && isDigit(s[i])) return 0;  // absurdly long number
+    out[parts++] = (int)v;
+    if (parts < 3 && i + 1 < s.size() && s[i] == '.' && isDigit(s[i + 1])) i++;
+    else break;
+  }
+  if (parts < 2) return 0;
+  return i - start;
+}
+
+bool parseVersion(const std::string& in, int out[3]) {
+  size_t a = 0, b = in.size();
+  while (a < b && (unsigned char)in[a] <= ' ') a++;
+  while (b > a && (unsigned char)in[b - 1] <= ' ') b--;
+  std::string s = in.substr(a, b - a);
+  size_t i = (!s.empty() && (s[0] == 'v' || s[0] == 'V')) ? 1 : 0;
+  size_t n = readVersion(s, i, out);
+  return n > 0 && i + n == s.size();
+}
+
+bool newerVersion(const std::string& a, const std::string& b) {
+  int x[3], y[3];
+  if (!parseVersion(a, x)) return false;
+  if (!parseVersion(b, y)) return true;
+  for (int i = 0; i < 3; i++)
+    if (x[i] != y[i]) return x[i] > y[i];
+  return false;
+}
+
+std::string highestSlateVersion(const std::string& page) {
+  std::string best;
+  int bv[3] = {-1, -1, -1};
+  for (size_t i = 0; i + 6 < page.size(); i++) {
+    // "Slate" (any case), not inside a longer word, then a space or &nbsp;
+    const char* w = "slate";
+    size_t k = 0;
+    while (k < 5 && i + k < page.size() && (char)tolower((unsigned char)page[i + k]) == w[k]) k++;
+    if (k < 5) continue;
+    if (i > 0 && (isalnum((unsigned char)page[i - 1]) || page[i - 1] == '-' || page[i - 1] == '_' || page[i - 1] == '/')) continue;
+    size_t j = i + 5;
+    if (j < page.size() && page[j] == ' ') j++;
+    else if (page.compare(j, 6, "&nbsp;") == 0) j += 6;
+    else continue;
+    if (j < page.size() && (page[j] == 'v' || page[j] == 'V')) j++;
+    int v[3];
+    size_t n = readVersion(page, j, v);
+    if (!n) continue;
+    size_t e = j + n;
+    if (e < page.size() && (isalnum((unsigned char)page[e]) || (page[e] == '.' && e + 1 < page.size() && isDigit(page[e + 1])))) continue;
+    bool better = false;
+    for (int q = 0; q < 3; q++)
+      if (v[q] != bv[q]) { better = v[q] > bv[q]; break; }
+    if (better) {
+      for (int q = 0; q < 3; q++) bv[q] = v[q];
+      best = std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
+    }
+  }
+  return best;
+}
+
+std::string versionFileValue(const std::string& text) {
+  std::string first = text.substr(0, text.find('\n'));
+  int v[3];
+  if (first.size() > 32 || !parseVersion(first, v)) return "";
+  return std::to_string(v[0]) + "." + std::to_string(v[1]) + "." + std::to_string(v[2]);
+}
+
+std::string pickUpdate(const std::string& current, const std::string& itchPage, const std::string& versionFile) {
+  std::string a = highestSlateVersion(itchPage), b = versionFileValue(versionFile);
+  std::string best = newerVersion(b, a) ? b : a;
+  if (best.empty()) best = b;
+  return newerVersion(best, current) ? best : "";
 }
 
 }  // namespace tp

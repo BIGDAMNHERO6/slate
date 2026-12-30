@@ -4,7 +4,7 @@
 # Downloads adb (Android platform-tools) the first time, for USB connections.
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION=1.1.0
+VERSION=1.2.0
 OUT=build
 APP=$OUT/Slate.app
 rm -rf "$APP"

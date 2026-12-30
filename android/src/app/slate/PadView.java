@@ -291,7 +291,9 @@ final class PadView extends View {
         p.setAlpha(46);
         p.setLetterSpacing(0.06f);
         p.setTextAlign(Paint.Align.CENTER);
-        String lab = Ui.f(getContext().getString(R.string.surf_monitor), "n", net.monIndex, "ratio", ratio(net.monW, net.monH));
+        String lab = net.monIndex == 0
+                ? Ui.f(getContext().getString(R.string.surf_area), "ratio", ratio(net.monW, net.monH))
+                : Ui.f(getContext().getString(R.string.surf_monitor), "n", net.monIndex, "ratio", ratio(net.monW, net.monH));
         c.drawText(lab, getWidth() / 2f, getHeight() - 12 * k, p);
         p.setTextAlign(Paint.Align.LEFT);
         p.setLetterSpacing(0);
@@ -373,7 +375,9 @@ final class PadView extends View {
         float r = w / (float) h;
         for (int[] c : common) if (Math.abs(r - c[0] / (float) c[1]) / r < 0.012f) return c[0] + ":" + c[1];
         int g = gcd(w, h);
-        return (w / g) + ":" + (h / g);
+        if (w / g <= 32 && h / g <= 32) return (w / g) + ":" + (h / g);
+        // an odd shape (a custom area): 1.52:1 or 1:1.52
+        return r >= 1 ? String.format(java.util.Locale.ROOT, "%.2f:1", r) : String.format(java.util.Locale.ROOT, "1:%.2f", 1 / r);
     }
 
     private static int gcd(int a, int b) { return b == 0 ? Math.max(1, a) : gcd(b, a % b); }

@@ -344,4 +344,30 @@
     <string name="webpad_hint" formatted="false">Zeichne mit dem Apple Pencil. Mit zwei Fingern verschiebst und zoomst du.</string>
     <string name="webpad_disconnect" formatted="false">Trennen</string>
     <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+    <string name="area_whole" formatted="false">Ganzer Monitor</string>
+    <string name="area_custom" formatted="false">Eigener Bereich</string>
+    <string name="area_choose" formatted="false">Bereich wählen</string>
+    <string name="area_line" formatted="false">Eigener Bereich · {w} × {h}</string>
+    <string name="area_switched" formatted="false">Gerade ganzer Monitor · mit einer Tablet-Taste umgeschaltet</string>
+    <string name="area_pick_title" formatted="false">Stiftbereich wählen</string>
+    <string name="area_pick_body" formatted="false">Zieh über den Teil des Bildschirms, den der Stift nutzen soll, etwa deine Leinwand, oder klicke auf ein Fenster, um es ganz zu nutzen. Das Tablet nimmt dieselbe Form an.</string>
+    <string name="area_pick_keys" formatted="false">Eingabe zum Speichern · Esc zum Abbrechen</string>
+    <string name="area_pick_save" formatted="false">Diesen Bereich nutzen</string>
+    <string name="area_switch" formatted="false">Bereich wechseln</string>
+    <string name="area_switch_toggle" formatted="false">Stiftbereich wechseln statt Tasten zu drücken</string>
+    <string name="area_switch_help" formatted="false">Jeder Druck wechselt zwischen dem eigenen Bereich und dem ganzen Monitor.</string>
+    <string name="area_switch_none" formatted="false">Wähle zuerst im Hauptfenster einen eigenen Bereich.</string>
+    <string name="surf_area" formatted="false">Eigener Bereich · {ratio}</string>
+    <string name="pset_tab_area" formatted="false">Stiftbereich</string>
+    <string name="pset_area_main" formatted="false">Wie im Hauptfenster</string>
+    <string name="pset_area_global" formatted="false">Das ist dieselbe Einstellung wie im Hauptfenster. Jede App kann auch einen eigenen Bereich haben.</string>
+    <string name="pset_area_app" formatted="false">Slate nutzt diesen Bereich, sobald {app} im Vordergrund ist.</string>
+    <string name="pset_area_tip" formatted="false">Tipp: Lege eine Tablet-Taste auf „Bereich wechseln“, um beim Zeichnen zwischen eigenem Bereich und ganzem Monitor zu wechseln.</string>
+    <string name="about_update_startup" formatted="false">Beim Start von Slate nach Updates suchen</string>
+    <string name="about_update_where" formatted="false">Slate prüft seine itch.io-Seite und GitHub. Über dich wird nichts gesendet.</string>
+    <string name="update_notify_title" formatted="false">Slate {version} ist verfügbar</string>
+    <string name="update_notify_body" formatted="false">Hol es dir auf der itch.io-Seite.</string>
+    <string name="about_support" formatted="false">Slate unterstützen</string>
+    <string name="about_support_note" formatted="false">Slate ist kostenlos. Wenn es dir hilft, kannst du auf itch.io etwas beitragen.</string>
+    <string name="win_btn_help" formatted="false">Hilfe</string>
 </resources>

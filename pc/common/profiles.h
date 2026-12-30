@@ -36,6 +36,19 @@ struct Slot {
   bool empty() const { return vk == 0 || icon.empty(); }
 };
 
+// A tablet button can switch the pen area instead of pressing keys (not a real key code).
+const int kVkSwitchArea = 0x1A01;
+
+// Part of the desktop the pen maps to, in desktop pixels (left, top, right, bottom).
+struct Area {
+  int l = 0, t = 0, r = 0, b = 0;
+  int w() const { return r - l; }
+  int h() const { return b - t; }
+  bool valid() const { return w() >= 64 && h() >= 64; }
+};
+// Per-app pen area: like the main window, the whole monitor, or the app's own area.
+enum AreaMode { AREA_MAIN = 0, AREA_MONITOR = 1, AREA_CUSTOM = 2 };
+
 enum PenMode { PEN_RIGHT = 0, PEN_ERASER = 1, PEN_SHORTCUT = 2, PEN_OFF = 3 };
 
 struct Profile {
@@ -47,6 +60,8 @@ struct Profile {
   int penMods = 0, penVk = 0x20;
   std::string penKeyLabel = "Space";
   Slot slots[5];
+  int areaMode = AREA_MAIN;
+  Area area;
 };
 
 class ProfileStore {
@@ -97,6 +112,23 @@ class Log {
   std::deque<LogLine> lines_;
   std::string file_;
 };
+
+// ---------------------------------------------------------------- update check
+// Slate looks for new versions in two places and uses the newer one:
+// the itch.io devlog (post titles like "Slate 1.2.0 is out") and the VERSION file on GitHub.
+// Downloads always go to the itch.io page.
+extern const char* kItchPage;
+extern const char* kDevlogUrl;
+extern const char* kVersionUrl;
+// "1.2.0" / "1.2" / "v1.2.0" -> true with the parts; false if it isn't a version.
+bool parseVersion(const std::string& s, int out[3]);
+bool newerVersion(const std::string& a, const std::string& b);  // a is newer than b
+// The highest "Slate X.Y.Z" in a page ("" if none).
+std::string highestSlateVersion(const std::string& page);
+// The version in the GitHub VERSION file ("" if it isn't one).
+std::string versionFileValue(const std::string& text);
+// Given both answers (either may be ""), the newest version that is newer than current, or "".
+std::string pickUpdate(const std::string& current, const std::string& itchPage, const std::string& versionFile);
 
 FILE* openUtf8(const std::string& path, const char* mode);
 std::string keyLabel(int mods, const std::string& key, const char* ctrl, const char* shift, const char* alt);

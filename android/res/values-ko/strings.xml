@@ -344,4 +344,30 @@
     <string name="webpad_hint" formatted="false">Apple Pencil로 그리세요. 두 손가락으로 이동하고 확대/축소할 수 있습니다.</string>
     <string name="webpad_disconnect" formatted="false">연결 해제</string>
     <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+    <string name="area_whole" formatted="false">모니터 전체</string>
+    <string name="area_custom" formatted="false">사용자 지정 영역</string>
+    <string name="area_choose" formatted="false">영역 선택</string>
+    <string name="area_line" formatted="false">사용자 지정 영역 · {w} × {h}</string>
+    <string name="area_switched" formatted="false">지금은 모니터 전체 · 태블릿 버튼으로 전환됨</string>
+    <string name="area_pick_title" formatted="false">펜 영역 선택</string>
+    <string name="area_pick_body" formatted="false">캔버스처럼 펜이 사용할 화면 부분을 드래그하거나, 창을 클릭해 창 전체를 사용하세요. 태블릿도 같은 모양이 됩니다.</string>
+    <string name="area_pick_keys" formatted="false">Enter로 저장 · Esc로 취소</string>
+    <string name="area_pick_save" formatted="false">이 영역 사용</string>
+    <string name="area_switch" formatted="false">영역 전환</string>
+    <string name="area_switch_toggle" formatted="false">키를 누르는 대신 펜 영역 전환</string>
+    <string name="area_switch_help" formatted="false">누를 때마다 사용자 지정 영역과 모니터 전체가 전환됩니다.</string>
+    <string name="area_switch_none" formatted="false">먼저 기본 창에서 사용자 지정 영역을 선택하세요.</string>
+    <string name="surf_area" formatted="false">사용자 지정 영역 · {ratio}</string>
+    <string name="pset_tab_area" formatted="false">펜 영역</string>
+    <string name="pset_area_main" formatted="false">기본 창과 동일</string>
+    <string name="pset_area_global" formatted="false">기본 창의 설정과 같습니다. 앱마다 자체 영역을 둘 수도 있습니다.</string>
+    <string name="pset_area_app" formatted="false">{app}이(가) 앞에 있을 때마다 Slate가 이 영역을 사용합니다.</string>
+    <string name="pset_area_tip" formatted="false">팁: 태블릿 버튼을 영역 전환으로 설정하면 그리는 중에 사용자 지정 영역과 모니터 전체를 오갈 수 있습니다.</string>
+    <string name="about_update_startup" formatted="false">Slate를 시작할 때 업데이트 확인</string>
+    <string name="about_update_where" formatted="false">Slate는 itch.io 페이지와 GitHub를 확인합니다. 사용자에 관한 정보는 전송되지 않습니다.</string>
+    <string name="update_notify_title" formatted="false">Slate {version}을(를) 사용할 수 있습니다</string>
+    <string name="update_notify_body" formatted="false">itch.io 페이지에서 받을 수 있습니다.</string>
+    <string name="about_support" formatted="false">Slate 후원하기</string>
+    <string name="about_support_note" formatted="false">Slate는 무료입니다. 도움이 되었다면 itch.io에서 후원할 수 있습니다.</string>
+    <string name="win_btn_help" formatted="false">도움말</string>
 </resources>

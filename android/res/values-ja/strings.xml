@@ -344,4 +344,30 @@
     <string name="webpad_hint" formatted="false">Apple Pencil で描きます。2本指で移動とズームができます。</string>
     <string name="webpad_disconnect" formatted="false">接続を解除</string>
     <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+    <string name="area_whole" formatted="false">モニター全体</string>
+    <string name="area_custom" formatted="false">カスタム範囲</string>
+    <string name="area_choose" formatted="false">範囲を選ぶ</string>
+    <string name="area_line" formatted="false">カスタム範囲 · {w} × {h}</string>
+    <string name="area_switched" formatted="false">今はモニター全体 · タブレットのボタンで切り替え中</string>
+    <string name="area_pick_title" formatted="false">ペンの範囲を選ぶ</string>
+    <string name="area_pick_body" formatted="false">キャンバスなど、ペンで使う画面の部分をドラッグで囲むか、ウィンドウをクリックしてその全体を使います。タブレットも同じ形になります。</string>
+    <string name="area_pick_keys" formatted="false">Enter で保存 · Esc でキャンセル</string>
+    <string name="area_pick_save" formatted="false">この範囲を使う</string>
+    <string name="area_switch" formatted="false">範囲を切り替え</string>
+    <string name="area_switch_toggle" formatted="false">キー入力の代わりにペンの範囲を切り替える</string>
+    <string name="area_switch_help" formatted="false">押すたびに、カスタム範囲とモニター全体が切り替わります。</string>
+    <string name="area_switch_none" formatted="false">先にメイン画面でカスタム範囲を選んでください。</string>
+    <string name="surf_area" formatted="false">カスタム範囲 · {ratio}</string>
+    <string name="pset_tab_area" formatted="false">ペンの範囲</string>
+    <string name="pset_area_main" formatted="false">メイン画面と同じ</string>
+    <string name="pset_area_global" formatted="false">メイン画面と同じ設定です。アプリごとに別の範囲も設定できます。</string>
+    <string name="pset_area_app" formatted="false">{app} が前面にあるときは、いつもこの範囲を使います。</string>
+    <string name="pset_area_tip" formatted="false">ヒント：タブレットのボタンに「範囲を切り替え」を設定すると、描きながらカスタム範囲とモニター全体を切り替えられます。</string>
+    <string name="about_update_startup" formatted="false">Slate の起動時に更新を確認</string>
+    <string name="about_update_where" formatted="false">Slate は itch.io のページと GitHub を確認します。あなたに関する情報は送信されません。</string>
+    <string name="update_notify_title" formatted="false">Slate {version} が利用できます</string>
+    <string name="update_notify_body" formatted="false">itch.io のページから入手できます。</string>
+    <string name="about_support" formatted="false">Slate を支援</string>
+    <string name="about_support_note" formatted="false">Slate は無料です。役に立ったら、itch.io で支援できます。</string>
+    <string name="win_btn_help" formatted="false">ヘルプ</string>
 </resources>

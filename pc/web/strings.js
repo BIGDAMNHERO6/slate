@@ -92,7 +92,8 @@ const STRINGS = {
 "webpad.install.later": "Not now",
 "webpad.tip.autolock": "So the screen doesn't lock while you draw, set Auto-Lock to Never in Settings › Display & Brightness.",
 "webpad.hint": "Draw with Apple Pencil. Use two fingers to pan and zoom.",
-"webpad.disconnect": "Disconnect"
+"webpad.disconnect": "Disconnect",
+"surf.area": "Custom area · {ratio}"
 },
 "es": {
 "surf.status.a11y.charging": "Conectado por {net}. Batería al {n}%, cargando.",
@@ -184,7 +185,8 @@ const STRINGS = {
 "webpad.install.later": "Ahora no",
 "webpad.tip.autolock": "Para que la pantalla no se bloquee mientras dibujas, configura Bloqueo automático en Nunca en Ajustes › Pantalla y brillo.",
 "webpad.hint": "Dibuja con el Apple Pencil. Usa dos dedos para desplazarte y hacer zoom.",
-"webpad.disconnect": "Desconectar"
+"webpad.disconnect": "Desconectar",
+"surf.area": "Área personalizada · {ratio}"
 },
 "pt-BR": {
 "surf.status.a11y.charging": "Conectado via {net}. Bateria em {n}%, carregando.",
@@ -276,7 +278,8 @@ const STRINGS = {
 "webpad.install.later": "Agora não",
 "webpad.tip.autolock": "Para a tela não bloquear enquanto você desenha, defina Bloqueio Automático como Nunca em Ajustes › Tela e Brilho.",
 "webpad.hint": "Desenhe com o Apple Pencil. Use dois dedos para mover e aplicar zoom.",
-"webpad.disconnect": "Desconectar"
+"webpad.disconnect": "Desconectar",
+"surf.area": "Área personalizada · {ratio}"
 },
 "fr": {
 "surf.status.a11y.charging": "Connecté via {net}. Batterie à {n} %, en charge.",
@@ -368,7 +371,8 @@ const STRINGS = {
 "webpad.install.later": "Plus tard",
 "webpad.tip.autolock": "Pour que l'écran ne se verrouille pas pendant que vous dessinez, réglez Verrouillage automatique sur Jamais dans Réglages › Luminosité et affichage.",
 "webpad.hint": "Dessinez avec l'Apple Pencil. Utilisez deux doigts pour vous déplacer et zoomer.",
-"webpad.disconnect": "Déconnecter"
+"webpad.disconnect": "Déconnecter",
+"surf.area": "Zone personnalisée · {ratio}"
 },
 "ja": {
 "surf.status.a11y.charging": "{net}で接続中。バッテリー残量 {n}%、充電中。",
@@ -460,7 +464,8 @@ const STRINGS = {
 "webpad.install.later": "今はしない",
 "webpad.tip.autolock": "描画中に画面がロックされないよう、「設定」›「画面表示と明るさ」で「自動ロック」を「なし」にしてください。",
 "webpad.hint": "Apple Pencil で描きます。2本指で移動とズームができます。",
-"webpad.disconnect": "接続を解除"
+"webpad.disconnect": "接続を解除",
+"surf.area": "カスタム範囲 · {ratio}"
 },
 "zh-CN": {
 "surf.status.a11y.charging": "已通过{net}连接。电量 {n}%，正在充电。",
@@ -552,7 +557,8 @@ const STRINGS = {
 "webpad.install.later": "以后再说",
 "webpad.tip.autolock": "为避免绘画时屏幕锁定，请在“设置”›“显示与亮度”中将“自动锁定”设为“永不”。",
 "webpad.hint": "使用 Apple Pencil 绘画。用双指平移和缩放。",
-"webpad.disconnect": "断开连接"
+"webpad.disconnect": "断开连接",
+"surf.area": "自定义区域 · {ratio}"
 },
 "ko": {
 "surf.status.a11y.charging": "{net}로 연결됨. 배터리 {n}%, 충전 중.",
@@ -644,7 +650,8 @@ const STRINGS = {
 "webpad.install.later": "나중에",
 "webpad.tip.autolock": "그리는 동안 화면이 잠기지 않도록 설정 › 디스플레이 및 밝기에서 자동 잠금을 안 함으로 설정하세요.",
 "webpad.hint": "Apple Pencil로 그리세요. 두 손가락으로 이동하고 확대/축소할 수 있습니다.",
-"webpad.disconnect": "연결 해제"
+"webpad.disconnect": "연결 해제",
+"surf.area": "사용자 지정 영역 · {ratio}"
 },
 "ru": {
 "surf.status.a11y.charging": "Подключено через {net}. Заряд батареи — {n}%, идёт зарядка.",
@@ -736,7 +743,8 @@ const STRINGS = {
 "webpad.install.later": "Не сейчас",
 "webpad.tip.autolock": "Чтобы экран не блокировался во время рисования, выберите «Никогда» для автоблокировки в «Настройки» › «Экран и яркость».",
 "webpad.hint": "Рисуйте Apple Pencil. Двумя пальцами можно перемещать и масштабировать.",
-"webpad.disconnect": "Отключиться"
+"webpad.disconnect": "Отключиться",
+"surf.area": "Своя область · {ratio}"
 },
 "de": {
 "surf.status.a11y.charging": "Verbunden über {net}. Akkustand: {n} %, wird geladen.",
@@ -828,7 +836,8 @@ const STRINGS = {
 "webpad.install.later": "Nicht jetzt",
 "webpad.tip.autolock": "Damit der Bildschirm beim Zeichnen nicht sperrt, stelle „Automatische Sperre“ unter „Einstellungen“ › „Anzeige & Helligkeit“ auf „Nie“.",
 "webpad.hint": "Zeichne mit dem Apple Pencil. Mit zwei Fingern verschiebst und zoomst du.",
-"webpad.disconnect": "Trennen"
+"webpad.disconnect": "Trennen",
+"surf.area": "Eigener Bereich · {ratio}"
 },
 "it": {
 "surf.status.a11y.charging": "Connesso tramite {net}. Batteria al {n}%, in carica.",
@@ -920,6 +929,7 @@ const STRINGS = {
 "webpad.install.later": "Non ora",
 "webpad.tip.autolock": "Per evitare che lo schermo si blocchi mentre disegni, imposta Blocco automatico su Mai in Impostazioni › Schermo e luminosità.",
 "webpad.hint": "Disegna con l'Apple Pencil. Usa due dita per spostarti e fare zoom.",
-"webpad.disconnect": "Disconnetti"
+"webpad.disconnect": "Disconnetti",
+"surf.area": "Area personalizzata · {ratio}"
 }
 };

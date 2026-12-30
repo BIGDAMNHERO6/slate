@@ -25,7 +25,7 @@
 #include "../common/strings_gen.h"
 #include "inject.h"
 
-static const char* kVersion = "1.1.0";
+static const char* kVersion = "1.2.0";
 static NSString* const kPageUrl = @"https://bigdamnhero6.itch.io/slate-tablet";
 
 // ================================================================ text
@@ -731,7 +731,7 @@ static MacPlatform gPlatform;
     desc.alignment = NSTextAlignmentJustified;
     [box addArrangedSubview:desc];
     fullWidth(box, desc);
-    std::string body = S8(str::about_license) + "\n" + S8(str::about_update_check) + " — " + S8(str::about_update_soon) + "\n\n" +
+    std::string body = S8(str::about_license) + "\n" + S8(str::about_support_note) + "\n\n" +
                        S8(str::about_credits) + "\n" + S8(str::about_credit_fonts) + "\n" + S8(str::about_credit_icons) + "\n" +
                        S8(str::about_credit_adb);
     NSTextField* b = label(NS(body), 12, NSFontWeightRegular, NSColor.secondaryLabelColor);

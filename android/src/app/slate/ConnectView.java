@@ -19,6 +19,8 @@ final class ConnectView extends FrameLayout {
     private final MainActivity act;
     private final LinearLayout usbCard, pcList;
     private final TextView errorText;
+    private final LinearLayout updateRow;
+    private final TextView updateText;
     private FrameLayout pairOverlay;
     private String errorMsg;
 
@@ -72,6 +74,23 @@ final class ConnectView extends FrameLayout {
         hotspot.setPadding(0, Ui.dp(c, 6), 0, 0);
         left.addView(hotspot);
 
+        // a newer version was found: shown only then
+        updateRow = Ui.row(c);
+        updateRow.setBackground(Ui.box(Ui.c(0xFF1B2A3D), Ui.c(0xFF2A4A70), 10, c));
+        updateRow.setPadding(Ui.dp(c, 14), Ui.dp(c, 6), Ui.dp(c, 6), Ui.dp(c, 6));
+        updateRow.addView(Ui.iconView(c, "download", Ui.ACCENT, 20));
+        updateText = Ui.text(c, "", 14, Ui.TEXT, true);
+        updateText.setPadding(Ui.dp(c, 12), 0, Ui.dp(c, 12), 0);
+        updateRow.addView(updateText, Ui.lp(0, -2, 1));
+        TextView dl = Ui.button(c, c.getString(R.string.about_update_download), true);
+        dl.setOnClickListener(new OnClickListener() { public void onClick(View v) { openItch(getContext()); } });
+        updateRow.addView(dl, Ui.lp(-2, Ui.dp(c, 40)));
+        updateRow.setVisibility(GONE);
+        LinearLayout.LayoutParams ul = Ui.lp(-1, -2);
+        ul.topMargin = Ui.dp(c, 20);
+        left.addView(updateRow, ul);
+        showUpdate();
+
         // ---- right column: first-time USB guide
         View gap = new View(c);
         grid.addView(gap, Ui.lp(Ui.dp(c, 36), 1));
@@ -116,6 +135,19 @@ final class ConnectView extends FrameLayout {
         addView(gear, gl);
 
         refresh();
+    }
+
+    static void openItch(Context c) {
+        try {
+            c.startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(Update.ITCH)));
+        } catch (Exception e) { /* no browser */ }
+    }
+
+    void showUpdate() {
+        String v = Update.found;
+        if (v.isEmpty()) { updateRow.setVisibility(GONE); return; }
+        updateText.setText(Ui.f(getContext().getString(R.string.update_notify_title), "version", v));
+        updateRow.setVisibility(VISIBLE);
     }
 
     private static LinearLayout card(Context c) {

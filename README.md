@@ -20,10 +20,12 @@ As much as I appreciate display tablets, I often prefer drawing on a screenless 
 
 Rather than buying a separate drawing tablet, I built Slate to make use of the tablet I already owned. It's free, open source, and made for anyone who prefers drawing this way.
 
+**New to Slate?** The [user guide (PDF)](docs/Slate-User-Guide.pdf) walks you through setup, connecting and every setting. It also comes with the app: press **Help** in the main window or tray menu.
+
 ## What it does
 
 - Use your Android tablet like a regular drawing tablet. Draw on it while looking at your PC monitor, just like you would with a Wacom or XP-Pen.
-- Map your pen to your entire screen, with support for multiple monitors.
+- Map your pen to your entire screen, with support for multiple monitors, or to just part of it, like your canvas. Drag a box or click a window, and each drawing app can have its own area.
 - Pressure sensitivity, pen hover, and palm rejection.
 - Adjust your pressure curve for individual drawing apps.
 - Customize your pen's side button for right-click, eraser, shortcuts, or disable it entirely.
@@ -59,7 +61,7 @@ Slate was developed and tested on a Samsung Galaxy Tab S6 Lite with an S Pen. Ot
 
 **Linux**
 
-- Linux support is currently in beta. Pen input works, but individual app profiles are only available on Windows for now.
+- Linux support is currently in beta. Pen input works, but individual app profiles are only available on Windows for now. Custom pen areas work on Linux too; clicking a window to pick it needs an X11 session (on Wayland, drag a box).
 
 **Mac**
 
@@ -108,7 +110,13 @@ Yes. No ads, no accounts, no trial, no paid version. It's free and open source u
 
 **Does it need an internet connection? Does it collect any data?**
 
-No. Slate talks directly between your tablet and your PC over your own Wi-Fi network or a USB cable. Nothing is sent anywhere else, and there's no tracking or analytics.
+No. Slate talks directly between your tablet and your PC over your own Wi-Fi network or a USB cable. There's no tracking or analytics.
+
+The only time Slate goes online is the update check. When the app starts, it looks at Slate's itch.io page and the `VERSION` file on GitHub to see if there's a newer version. Nothing about you is sent, and it never downloads or installs anything by itself. If there's an update, it tells you and links to the itch.io page. You can turn this off in About.
+
+**Can the pen use just part of the screen?**
+
+Yes. In the main window, choose Custom area, then drag a box over the part of the screen you want, like your canvas, or click a window to use all of it. The tablet takes the same shape. In Pen settings, each app can have its own area under Pen area. You can also set a tablet button to Switch area, which flips between your custom area and the whole monitor while you draw. If you move or resize the window later, choose the area again.
 
 **Which drawing apps does it work with?**
 
@@ -209,7 +217,7 @@ SLATE_KEYSTORE=/path/to/release.keystore SLATE_KEY_PASS=... SLATE_KEY_ALIAS=... 
 ```sh
 sudo apt install mingw-w64 nsis
 pc/windows/build.sh                                  # pc/windows/build/Slate.exe
-makensis pc/windows/installer/installer.nsi          # pc/windows/build/Slate-Setup-1.1.0.exe
+makensis pc/windows/installer/installer.nsi          # pc/windows/build/Slate-Setup-1.2.0.exe
 ```
 
 The installer needs `third_party/adb-win/`. It adds Windows Firewall rules for Slate's ports (TCP 47821, UDP 47820 and 47822) so Wi-Fi works.
@@ -229,7 +237,7 @@ Log out and back in after `setup-uinput.sh` so the group change takes effect.
 On a Mac with the Xcode Command Line Tools (`xcode-select --install`):
 
 ```sh
-pc/mac/build.sh                                      # pc/mac/build/Slate.app and Slate-1.1.0-mac.zip
+pc/mac/build.sh                                      # pc/mac/build/Slate.app and Slate-1.2.0-mac.zip
 ```
 
 The script downloads adb for USB the first time. The app is signed ad hoc (no Apple developer account), so the first time it's opened macOS blocks it: open System Settings › Privacy & Security and click Open Anyway. Slate also needs the Accessibility permission to move the pen.
@@ -246,6 +254,7 @@ No Mac? The repository includes a GitHub Actions workflow (`.github/workflows/ma
 cd tests
 g++ -std=c++17 -I../pc/common curve_test.cpp ../pc/common/profiles.cpp -o curve_test && ./curve_test
 g++ -std=c++17 -I../pc/common store_test.cpp ../pc/common/profiles.cpp -o store_test && ./store_test
+g++ -std=c++17 -I../pc/common update_test.cpp ../pc/common/profiles.cpp -o update_test && ./update_test
 g++ -std=c++17 -I../pc/common harness.cpp ../pc/common/core.cpp ../pc/common/profiles.cpp -o harness -lpthread
 ./harness 16 & python3 link_test.py $(hostname -I | awk '{print $1}')
 ```
@@ -257,7 +266,7 @@ g++ -std=c++17 -I../pc/common harness.cpp ../pc/common/core.cpp ../pc/common/pro
 You only need these if you change the texts, icons or characters used.
 
 ```sh
-python3 tools/gen_strings.py tools/strings-master.md,tools/addendum2-translated.md,tools/addendum3-translated.md,tools/addendum4-translated.md,tools/addendum5-about.md,tools/addendum6-mac-ipad.md android/res pc/common/strings_gen.h pc/web
+python3 tools/gen_strings.py tools/strings-master.md,tools/addendum2-translated.md,tools/addendum3-translated.md,tools/addendum4-translated.md,tools/addendum5-about.md,tools/addendum6-mac-ipad.md,tools/addendum7-area-updates.md android/res pc/common/strings_gen.h pc/web
 python3 tools/gen_web.py pc/web pc/common/web_gen.h
 python3 tools/gen_icons.py third_party/tabler-outline android/res pc/common/icons_gen.h pc/common/img
 FONT_SRC=/path/to/full/fonts tools/subset_fonts.sh

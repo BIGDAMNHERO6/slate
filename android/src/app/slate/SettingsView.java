@@ -279,6 +279,21 @@ final class SettingsView extends FrameLayout {
         return 0;
     }
 
+    private TextView aboutCheck, aboutStatus, aboutDl;
+
+    /** The update check finished or started: refresh About if it's open. */
+    void updateChanged() {
+        if (aboutCheck == null) return;
+        Context c = getContext();
+        int st = Update.state;
+        aboutCheck.setText(c.getString(st == Update.CHECKING ? R.string.about_update_checking : R.string.about_update_check));
+        String t = st == Update.FOUND ? Ui.f(c.getString(R.string.about_update_available), "version", Update.found)
+                : st == Update.LATEST ? c.getString(R.string.about_update_latest)
+                : st == Update.FAILED ? c.getString(R.string.about_update_failed) : "";
+        aboutStatus.setText(t);
+        aboutDl.setVisibility(st == Update.FOUND ? VISIBLE : GONE);
+    }
+
     private LinearLayout switchRow(Context c, int label, int hint, Ui.Toggle t) {
         LinearLayout r = Ui.row(c);
         r.setBackground(Ui.box(Ui.CARD, Ui.LINE, 10, c));
@@ -488,18 +503,47 @@ final class SettingsView extends FrameLayout {
         right.setPadding(Ui.dp(c, 40), 0, 0, 0);
         right.addView(Ui.text(c, c.getString(R.string.about_license), 14, Ui.TEXT2, false));
         if (!BuildFlags.FDROID) {
-            // update check: switched on when the project goes live (hidden in the F-Droid build)
+            // update check (left out of the F-Droid build, where F-Droid handles updates)
             LinearLayout up = Ui.row(c);
             up.setPadding(0, Ui.dp(c, 14), 0, 0);
-            TextView btn = Ui.button(c, c.getString(R.string.about_update_check), false);
-            btn.setEnabled(false);
-            btn.setAlpha(0.45f);
-            up.addView(btn, Ui.lp(-2, Ui.dp(c, 44)));
-            TextView soon = Ui.text(c, c.getString(R.string.about_update_soon), 13, Ui.c(0xFF8A8A93), false);
-            soon.setPadding(Ui.dp(c, 12), 0, 0, 0);
-            up.addView(soon);
+            aboutCheck = Ui.button(c, c.getString(R.string.about_update_check), false);
+            aboutCheck.setOnClickListener(new OnClickListener() {
+                public void onClick(View v) {
+                    act.checkUpdates();
+                    updateChanged();
+                }
+            });
+            up.addView(aboutCheck, Ui.lp(-2, Ui.dp(c, 44)));
+            aboutStatus = Ui.text(c, "", 13, Ui.TEXT2, false);
+            aboutStatus.setPadding(Ui.dp(c, 12), 0, Ui.dp(c, 12), 0);
+            up.addView(aboutStatus, Ui.lp(0, -2, 1));
+            aboutDl = Ui.button(c, c.getString(R.string.about_update_download), true);
+            aboutDl.setOnClickListener(new OnClickListener() { public void onClick(View v) { ConnectView.openItch(getContext()); } });
+            up.addView(aboutDl, Ui.lp(-2, Ui.dp(c, 44)));
             right.addView(up);
+            right.addView(Ui.space(c, 12));
+            final Ui.Toggle ut = new Ui.Toggle(c, Core.prefs.updateCheck);
+            ut.setContentDescription(c.getString(R.string.about_update_startup));
+            ut.setOnClickListener(new OnClickListener() {
+                public void onClick(View v) {
+                    Core.prefs.updateCheck = !Core.prefs.updateCheck;
+                    Core.prefs.save();
+                    ut.set(Core.prefs.updateCheck);
+                }
+            });
+            right.addView(switchRow(c, R.string.about_update_startup, R.string.about_update_where, ut));
+            updateChanged();
         }
+        // Support Slate (opens the itch.io page)
+        LinearLayout sup = Ui.row(c);
+        sup.setPadding(0, Ui.dp(c, 14), 0, 0);
+        TextView sb = Ui.button(c, c.getString(R.string.about_support), false);
+        sb.setOnClickListener(new OnClickListener() { public void onClick(View v) { ConnectView.openItch(getContext()); } });
+        sup.addView(sb, Ui.lp(-2, Ui.dp(c, 44)));
+        TextView sn = Ui.text(c, c.getString(R.string.about_support_note), 13, Ui.TEXT2, false);
+        sn.setPadding(Ui.dp(c, 12), 0, 0, 0);
+        sup.addView(sn, Ui.lp(0, -2, 1));
+        right.addView(sup);
         View div = new View(c);
         div.setBackgroundColor(Ui.LINE);
         LinearLayout.LayoutParams dl = Ui.lp(-1, Ui.dp(c, 1));

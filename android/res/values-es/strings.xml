@@ -344,4 +344,30 @@
     <string name="webpad_hint" formatted="false">Dibuja con el Apple Pencil. Usa dos dedos para desplazarte y hacer zoom.</string>
     <string name="webpad_disconnect" formatted="false">Desconectar</string>
     <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+    <string name="area_whole" formatted="false">Monitor completo</string>
+    <string name="area_custom" formatted="false">Área personalizada</string>
+    <string name="area_choose" formatted="false">Elegir área</string>
+    <string name="area_line" formatted="false">Área personalizada · {w} × {h}</string>
+    <string name="area_switched" formatted="false">Monitor completo por ahora · cambiado con un botón de la tableta</string>
+    <string name="area_pick_title" formatted="false">Elige el área del lápiz</string>
+    <string name="area_pick_body" formatted="false">Arrastra sobre la parte de la pantalla que debe usar el lápiz, como tu lienzo, o haz clic en una ventana para usarla entera. La tableta toma la misma forma.</string>
+    <string name="area_pick_keys" formatted="false">Intro para guardar · Esc para cancelar</string>
+    <string name="area_pick_save" formatted="false">Usar esta área</string>
+    <string name="area_switch" formatted="false">Cambiar área</string>
+    <string name="area_switch_toggle" formatted="false">Cambiar el área del lápiz en vez de pulsar teclas</string>
+    <string name="area_switch_help" formatted="false">Cada pulsación alterna entre el área personalizada y el monitor completo.</string>
+    <string name="area_switch_none" formatted="false">Primero elige un área personalizada en la ventana principal.</string>
+    <string name="surf_area" formatted="false">Área personalizada · {ratio}</string>
+    <string name="pset_tab_area" formatted="false">Área del lápiz</string>
+    <string name="pset_area_main" formatted="false">Igual que la ventana principal</string>
+    <string name="pset_area_global" formatted="false">Es el mismo ajuste que en la ventana principal. Cada aplicación también puede tener su propia área.</string>
+    <string name="pset_area_app" formatted="false">Slate usa esta área siempre que {app} está en primer plano.</string>
+    <string name="pset_area_tip" formatted="false">Consejo: asigna Cambiar área a un botón de la tableta para alternar entre el área personalizada y el monitor completo mientras dibujas.</string>
+    <string name="about_update_startup" formatted="false">Buscar actualizaciones al abrir Slate</string>
+    <string name="about_update_where" formatted="false">Slate consulta su página de itch.io y GitHub. No se envía nada sobre ti.</string>
+    <string name="update_notify_title" formatted="false">Slate {version} está disponible</string>
+    <string name="update_notify_body" formatted="false">Descárgalo desde la página de itch.io.</string>
+    <string name="about_support" formatted="false">Apoyar Slate</string>
+    <string name="about_support_note" formatted="false">Slate es gratis. Si te sirve, puedes aportar en itch.io.</string>
+    <string name="win_btn_help" formatted="false">Ayuda</string>
 </resources>

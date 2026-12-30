@@ -2,7 +2,7 @@
 // Speaks the same protocol as the Android app (see PROTOCOL.md), over a WebSocket to the PC app.
 "use strict";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const T = { HELLO: 1, WELCOME: 2, PAIR_RESULT: 3, MONITOR: 4, PEN: 10, TOUCH: 11, KEY: 12, STATUS: 13, PING: 14, PONG: 15,
   ACK: 16, FLAGS: 19, LOG: 30, BUTTONS: 31, BUTTON: 32 };
 
@@ -394,7 +394,9 @@ function ratioLabel(w, h) {
   for (const [a, b] of common) if (Math.abs(w / h - a / b) < 0.02) return a + ":" + b;
   const g = (x, y) => (y ? g(y, x % y) : x);
   const d = g(w, h);
-  return w / d + ":" + h / d;
+  if (w / d <= 32 && h / d <= 32) return w / d + ":" + h / d;
+  // an odd shape (a custom area): 1.52:1 or 1:1.52
+  return w >= h ? (w / h).toFixed(2) + ":1" : "1:" + (h / w).toFixed(2);
 }
 
 let pressedSeg = -1, pressedUntil = 0, drawQueued = false;
@@ -479,7 +481,8 @@ function paint() {
   ctx.textAlign = "center";
   ctx.fillStyle = "#E6E6EA";
   ctx.globalAlpha = 0.18;
-  ctx.fillText(S("surf.monitor", { n: net.monIndex, ratio: ratioLabel(net.monW, net.monH) }), W / 2, H - 12 * k);
+  const ratio = ratioLabel(net.monW, net.monH);
+  ctx.fillText(net.monIndex === 0 ? S("surf.area", { ratio }) : S("surf.monitor", { n: net.monIndex, ratio }), W / 2, H - 12 * k);
   // first-time hint
   if (!seenPen && net.state === "connected") {
     ctx.globalAlpha = 0.35;

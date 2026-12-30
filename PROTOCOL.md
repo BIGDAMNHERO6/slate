@@ -19,7 +19,7 @@ All integers little-endian. Strings: u16 byte length + UTF-8 bytes.
 | 1 | HELLO | T→P | u8 proto(=1), str deviceId, str deviceName, str token |
 | 2 | WELCOME | P→T | u8 result (0 ok, 1 pairing needed, 2 refused, 3 Wi-Fi disabled), u32 session, str pcName, str os, str code, str token, u16 monW, u16 monH, u8 monIndex |
 | 3 | PAIR_RESULT | P→T | u8 ok, str token |
-| 4 | MONITOR | P→T | u16 w, u16 h, u8 index |
+| 4 | MONITOR | P→T | u16 w, u16 h, u8 index (monitor number from 1; 0 = a custom pen area, since 1.2) |
 | 10 | PEN | T→P | u32 session, u32 seq, u8 flags (1 in range, 2 contact, 4 barrel, 8 eraser), u16 x, u16 y, u16 pressure, i8 tiltX, i8 tiltY (127 = unknown) |
 | 11 | TOUCH | T→P | u32 session, u32 seq, u8 count, count × (u8 id, u16 x, u16 y) — count 0 = all fingers up |
 | 12 | KEY | T→P | u8 mods (1 Ctrl, 2 Shift, 4 Alt), u16 Windows virtual-key code |

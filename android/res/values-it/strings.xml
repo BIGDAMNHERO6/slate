@@ -344,4 +344,30 @@
     <string name="webpad_hint" formatted="false">Disegna con l\'Apple Pencil. Usa due dita per spostarti e fare zoom.</string>
     <string name="webpad_disconnect" formatted="false">Disconnetti</string>
     <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+    <string name="area_whole" formatted="false">Monitor intero</string>
+    <string name="area_custom" formatted="false">Area personalizzata</string>
+    <string name="area_choose" formatted="false">Scegli area</string>
+    <string name="area_line" formatted="false">Area personalizzata · {w} × {h}</string>
+    <string name="area_switched" formatted="false">Per ora monitor intero · cambiato con un pulsante del tablet</string>
+    <string name="area_pick_title" formatted="false">Scegli l\'area della penna</string>
+    <string name="area_pick_body" formatted="false">Trascina sulla parte dello schermo che la penna deve usare, come la tua tela, oppure fai clic su una finestra per usarla tutta. Il tablet prende la stessa forma.</string>
+    <string name="area_pick_keys" formatted="false">Invio per salvare · Esc per annullare</string>
+    <string name="area_pick_save" formatted="false">Usa quest\'area</string>
+    <string name="area_switch" formatted="false">Cambia area</string>
+    <string name="area_switch_toggle" formatted="false">Cambia l\'area della penna invece di premere tasti</string>
+    <string name="area_switch_help" formatted="false">Ogni pressione passa dall\'area personalizzata al monitor intero e viceversa.</string>
+    <string name="area_switch_none" formatted="false">Prima scegli un\'area personalizzata nella finestra principale.</string>
+    <string name="surf_area" formatted="false">Area personalizzata · {ratio}</string>
+    <string name="pset_tab_area" formatted="false">Area della penna</string>
+    <string name="pset_area_main" formatted="false">Come la finestra principale</string>
+    <string name="pset_area_global" formatted="false">È la stessa impostazione della finestra principale. Ogni app può anche avere la sua area.</string>
+    <string name="pset_area_app" formatted="false">Slate usa quest\'area ogni volta che {app} è in primo piano.</string>
+    <string name="pset_area_tip" formatted="false">Suggerimento: imposta un pulsante del tablet su Cambia area per passare dall\'area personalizzata al monitor intero mentre disegni.</string>
+    <string name="about_update_startup" formatted="false">Controlla aggiornamenti all\'avvio di Slate</string>
+    <string name="about_update_where" formatted="false">Slate controlla la sua pagina itch.io e GitHub. Non viene inviato nulla su di te.</string>
+    <string name="update_notify_title" formatted="false">Slate {version} è disponibile</string>
+    <string name="update_notify_body" formatted="false">Scaricalo dalla pagina itch.io.</string>
+    <string name="about_support" formatted="false">Sostieni Slate</string>
+    <string name="about_support_note" formatted="false">Slate è gratuito. Se ti è utile, puoi contribuire su itch.io.</string>
+    <string name="win_btn_help" formatted="false">Guida</string>
 </resources>

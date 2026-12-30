@@ -10,6 +10,8 @@
 #include <signal.h>
 
 #include <atomic>
+#include <functional>
+#include <thread>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -24,8 +26,9 @@
 #include "../common/profiles.h"
 #include "../common/strings_gen.h"
 #include "uinput.h"
+#include "x11.h"
 
-static const char* kVersion = "1.1.0";
+static const char* kVersion = "1.2.0";
 
 // ================================================================ text
 
@@ -62,6 +65,9 @@ struct Settings {
   bool wifi = true, usb = true;
   std::string lang;
   std::string appearance = "system";
+  bool customArea = false;  // pen maps to `area` instead of the whole monitor
+  tp::Area area;            // desktop pixels
+  bool updateCheck = true;
   std::vector<tp::PairedTablet> paired;
   void load() {
     std::ifstream f(configDir() + "/settings.ini");
@@ -75,6 +81,9 @@ struct Settings {
       else if (k == "usb") usb = v == "1";
       else if (k == "lang") lang = v;
       else if (k == "appearance") appearance = v;
+      else if (k == "customarea") customArea = v == "1";
+      else if (k == "area") sscanf(v.c_str(), "%d %d %d %d", &area.l, &area.t, &area.r, &area.b);
+      else if (k == "updatecheck") updateCheck = v == "1";
       else if (k == "paired") {
         std::stringstream ss(v);
         tp::PairedTablet t;
@@ -90,6 +99,8 @@ struct Settings {
     mkdirs(configDir());
     std::ofstream f(configDir() + "/settings.ini", std::ios::trunc);
     f << "monitor=" << monitor << "\nwifi=" << (wifi ? 1 : 0) << "\nusb=" << (usb ? 1 : 0) << "\nlang=" << lang << "\nappearance=" << appearance << "\n";
+    f << "customarea=" << (customArea ? 1 : 0) << "\narea=" << area.l << " " << area.t << " " << area.r << " " << area.b
+      << "\nupdatecheck=" << (updateCheck ? 1 : 0) << "\n";
     for (auto& t : paired) f << "paired=" << t.id << '\t' << t.name << '\t' << t.token << '\t' << t.date << "\n";
     chmod((configDir() + "/settings.ini").c_str(), 0600);
   }
@@ -169,14 +180,9 @@ static std::vector<Mon> monitors() {
   return out;
 }
 
-static void applyMonitor() {
-  auto ms = monitors();
-  int sel;
-  {
-    std::lock_guard<std::mutex> l(gSetMu);
-    sel = gSet.monitor;
-  }
-  if (sel < 0 || sel >= (int)ms.size()) sel = 0;
+static std::atomic<bool> gAreaFull{false};  // "Switch area" picked the whole monitor for now
+
+static tp::Rect desktopRect(const std::vector<Mon>& ms) {
   tp::Rect desk = ms[0].r;
   int x1 = desk.x + desk.w, y1 = desk.y + desk.h;
   for (auto& m : ms) {
@@ -187,8 +193,37 @@ static void applyMonitor() {
   }
   desk.w = x1 - desk.x;
   desk.h = y1 - desk.y;
-  gIn.setArea(desk, ms[sel].r);
-  if (gServer) gServer->setMonitor(ms[sel].r.w, ms[sel].r.h, sel + 1);
+  return desk;
+}
+
+// The custom area in use, clamped to the desktop (w = 0 if none applies).
+static tp::Rect customRect(bool ignoreSwitch) {
+  auto ms = monitors();
+  tp::Rect d = desktopRect(ms);
+  std::lock_guard<std::mutex> l(gSetMu);
+  if (!gSet.customArea || !gSet.area.valid() || (!ignoreSwitch && gAreaFull)) return {0, 0, 0, 0};
+  int x0 = std::max(gSet.area.l, d.x), y0 = std::max(gSet.area.t, d.y);
+  int x1 = std::min(gSet.area.r, d.x + d.w), y1 = std::min(gSet.area.b, d.y + d.h);
+  if (x1 - x0 < 64 || y1 - y0 < 64) return {0, 0, 0, 0};
+  return {x0, y0, x1 - x0, y1 - y0};
+}
+
+static void applyMonitor() {
+  auto ms = monitors();
+  int sel;
+  {
+    std::lock_guard<std::mutex> l(gSetMu);
+    sel = gSet.monitor;
+  }
+  if (sel < 0 || sel >= (int)ms.size()) sel = 0;
+  tp::Rect desk = desktopRect(ms), c = customRect(false);
+  if (c.w > 0) {
+    gIn.setArea(desk, c);
+    if (gServer) gServer->setMonitor(c.w, c.h, 0);  // 0 = custom area
+  } else {
+    gIn.setArea(desk, ms[sel].r);
+    if (gServer) gServer->setMonitor(ms[sel].r.w, ms[sel].r.h, sel + 1);
+  }
 }
 
 static std::vector<std::string> localAddresses() {
@@ -208,6 +243,397 @@ static std::vector<std::string> localAddresses() {
   freeifaddrs(ifa);
   return out;
 }
+
+// ================================================================ pen area picker
+// A layer over the whole desktop: drag a box (or click a window) to choose where the pen maps.
+// On X11 it shows a dimmed picture of the screen with the chosen box bright.
+static void refreshMonitorLine();
+
+struct AreaPicker {
+  GtkWidget* win = nullptr;
+  GdkPixbuf* shot = nullptr;
+  int sc = 1;                     // GDK scale: desktop pixels per window unit
+  tp::Rect desk;                  // desktop, in window units
+  GdkRectangle sel{0, 0, 0, 0};   // chosen box, window units
+  GdkRectangle hov{0, 0, 0, 0};   // window under the mouse
+  GdkRectangle panel{0, 0, 0, 0}, saveB{0, 0, 0, 0}, cancelB{0, 0, 0, 0};
+  double ax = 0, ay = 0;
+  bool dragging = false;
+  int hoverBtn = 0;
+  std::function<void(tp::Area)> done;
+};
+static AreaPicker gPick;
+
+static bool boxOk(const GdkRectangle& r) { return r.width * gPick.sc >= 64 && r.height * gPick.sc >= 64; }
+
+// Top-most normal window under a point (window units), as its client area (X11 only).
+static GdkRectangle windowAt(double px, double py) {
+  int r[4];
+  int x = (int)((px + gPick.desk.x) * gPick.sc), y = (int)((py + gPick.desk.y) * gPick.sc);
+  if (!x11WindowAt(gPick.win ? gtk_widget_get_window(gPick.win) : nullptr, x, y, r)) return GdkRectangle{0, 0, 0, 0};
+  return GdkRectangle{r[0] / gPick.sc - gPick.desk.x, r[1] / gPick.sc - gPick.desk.y, r[2] / gPick.sc, r[3] / gPick.sc};
+}
+
+static void pickerClose(bool save) {
+  if (!gPick.win) return;
+  GdkSeat* seat = gdk_display_get_default_seat(gdk_display_get_default());
+  gdk_seat_ungrab(seat);
+  GtkWidget* w = gPick.win;
+  gPick.win = nullptr;
+  gtk_widget_destroy(w);
+  if (gPick.shot) g_object_unref(gPick.shot), gPick.shot = nullptr;
+  if (!save || !boxOk(gPick.sel)) refreshMonitorLine();  // undo the "Custom area" choice in the list
+  if (save && boxOk(gPick.sel) && gPick.done) {
+    const GdkRectangle& r = gPick.sel;
+    int s = gPick.sc;
+    gPick.done(tp::Area{(r.x + gPick.desk.x) * s, (r.y + gPick.desk.y) * s, (r.x + r.width + gPick.desk.x) * s, (r.y + r.height + gPick.desk.y) * s});
+  }
+}
+
+static void pangoText(cairo_t* cr, const std::string& t, const char* font, double x, double y, int width, double r, double g, double b,
+                      bool center = false, double boxH = 0) {
+  PangoLayout* l = pango_cairo_create_layout(cr);
+  PangoFontDescription* fd = pango_font_description_from_string(font);
+  pango_layout_set_font_description(l, fd);
+  pango_font_description_free(fd);
+  pango_layout_set_text(l, t.c_str(), -1);
+  pango_layout_set_width(l, width * PANGO_SCALE);
+  pango_layout_set_wrap(l, PANGO_WRAP_WORD_CHAR);
+  if (center) pango_layout_set_alignment(l, PANGO_ALIGN_CENTER);
+  int tw, th;
+  pango_layout_get_pixel_size(l, &tw, &th);
+  cairo_set_source_rgb(cr, r, g, b);
+  cairo_move_to(cr, x, boxH > 0 ? y + (boxH - th) / 2 : y);
+  pango_cairo_show_layout(cr, l);
+  g_object_unref(l);
+}
+
+static gboolean pickerDraw(GtkWidget*, cairo_t* cr, gpointer) {
+  AreaPicker& P = gPick;
+  bool light = gLightNow;
+  // the screen, dimmed
+  if (P.shot) {
+    gdk_cairo_set_source_pixbuf(cr, P.shot, 0, 0);
+    cairo_paint(cr);
+  } else {
+    cairo_set_source_rgb(cr, 0.07, 0.07, 0.08);
+    cairo_paint(cr);
+    for (auto& m : monitors()) {
+      cairo_rectangle(cr, m.r.x / P.sc - P.desk.x + 0.5, m.r.y / P.sc - P.desk.y + 0.5, m.r.w / P.sc - 1, m.r.h / P.sc - 1);
+      cairo_set_source_rgb(cr, 0.2, 0.2, 0.23);
+      cairo_set_line_width(cr, 1);
+      cairo_stroke(cr);
+    }
+  }
+  cairo_set_fill_rule(cr, CAIRO_FILL_RULE_EVEN_ODD);
+  cairo_rectangle(cr, 0, 0, P.desk.w, P.desk.h);
+  if (boxOk(P.sel) || P.dragging) cairo_rectangle(cr, P.sel.x, P.sel.y, P.sel.width, P.sel.height);
+  cairo_set_source_rgba(cr, 0, 0, 0, P.shot ? 0.58 : 0.0);
+  cairo_fill(cr);
+  cairo_set_fill_rule(cr, CAIRO_FILL_RULE_WINDING);
+  const double ar = 0x4C / 255.0, ag = 0x9B / 255.0, ab = 1.0;
+  if (!P.dragging && P.hov.width > 0 && (P.hov.x != P.sel.x || P.hov.y != P.sel.y || P.hov.width != P.sel.width)) {
+    double dash[] = {6, 4};
+    cairo_set_dash(cr, dash, 2, 0);
+    cairo_set_source_rgba(cr, ar, ag, ab, 0.6);
+    cairo_set_line_width(cr, 2);
+    cairo_rectangle(cr, P.hov.x + 1, P.hov.y + 1, P.hov.width - 2, P.hov.height - 2);
+    cairo_stroke(cr);
+    cairo_set_dash(cr, nullptr, 0, 0);
+  }
+  if (boxOk(P.sel) || P.dragging) {
+    cairo_set_source_rgb(cr, ar, ag, ab);
+    cairo_set_line_width(cr, 2);
+    cairo_rectangle(cr, P.sel.x, P.sel.y, P.sel.width, P.sel.height);
+    cairo_stroke(cr);
+    std::string t = std::to_string(P.sel.width * P.sc) + " × " + std::to_string(P.sel.height * P.sc);
+    double lx = P.sel.x, ly = P.sel.y - 30;
+    if (ly < 4) lx += 6, ly = P.sel.y + 6;
+    cairo_rectangle(cr, lx, ly, 120, 24);
+    cairo_fill(cr);
+    pangoText(cr, t, "Sans Bold 9", lx, ly, 120, 0.04, 0.04, 0.05, true, 24);
+  }
+  // instructions
+  const GdkRectangle& b = P.panel;
+  cairo_rectangle(cr, b.x, b.y, b.width, b.height);
+  if (light) cairo_set_source_rgb(cr, 1, 1, 1);
+  else cairo_set_source_rgb(cr, 0x17 / 255.0, 0x17 / 255.0, 0x1C / 255.0);
+  cairo_fill_preserve(cr);
+  cairo_set_source_rgb(cr, light ? 0.82 : 0.17, light ? 0.82 : 0.17, light ? 0.85 : 0.2);
+  cairo_set_line_width(cr, 1);
+  cairo_stroke(cr);
+  double tr = light ? 0.09 : 0.9, sr = light ? 0.33 : 0.64;
+  pangoText(cr, S(str::area_pick_title), "Sans Bold 13", b.x + 24, b.y + 20, b.width - 48, tr, tr, tr + 0.01);
+  pangoText(cr, S(str::area_pick_body), "Sans 10", b.x + 24, b.y + 54, b.width - 48, sr, sr, sr + 0.03);
+  pangoText(cr, S(str::area_pick_keys), "Sans 9", b.x + 24, P.saveB.y, 220, 0.54, 0.54, 0.58, false, P.saveB.height);
+  bool ok = boxOk(P.sel);
+  cairo_rectangle(cr, P.cancelB.x, P.cancelB.y, P.cancelB.width, P.cancelB.height);
+  double cb = light ? (P.hoverBtn == 2 ? 0.93 : 0.97) : (P.hoverBtn == 2 ? 0.14 : 0.11);
+  cairo_set_source_rgb(cr, cb, cb, cb + 0.01);
+  cairo_fill_preserve(cr);
+  cairo_set_source_rgb(cr, light ? 0.76 : 0.2, light ? 0.76 : 0.2, light ? 0.79 : 0.23);
+  cairo_stroke(cr);
+  pangoText(cr, S(str::sc_btn_cancel), "Sans Bold 10", P.cancelB.x, P.cancelB.y, P.cancelB.width, tr, tr, tr, true, P.cancelB.height);
+  cairo_rectangle(cr, P.saveB.x, P.saveB.y, P.saveB.width, P.saveB.height);
+  if (!ok) cairo_set_source_rgb(cr, light ? 0.9 : 0.15, light ? 0.9 : 0.15, light ? 0.92 : 0.17);
+  else if (P.hoverBtn == 1) cairo_set_source_rgb(cr, 0x6A / 255.0, 0xAE / 255.0, 1);
+  else cairo_set_source_rgb(cr, ar, ag, ab);
+  cairo_fill(cr);
+  double st = ok ? 0.04 : 0.43;
+  pangoText(cr, S(str::area_pick_save), "Sans Bold 10", P.saveB.x, P.saveB.y, P.saveB.width, st, st, st, true, P.saveB.height);
+  return TRUE;
+}
+
+static void pickerLayout() {
+  AreaPicker& P = gPick;
+  // on the main monitor, at the top (bottom if the chosen box is there)
+  GdkMonitor* pm = gdk_display_get_primary_monitor(gdk_display_get_default());
+  if (!pm) pm = gdk_display_get_monitor(gdk_display_get_default(), 0);
+  GdkRectangle wa;
+  gdk_monitor_get_workarea(pm, &wa);
+  int pw = 560, ph = 196;
+  GdkRectangle p{wa.x - P.desk.x + (wa.width - pw) / 2, wa.y - P.desk.y + 28, pw, ph};
+  GdkRectangle dummy;
+  if (boxOk(P.sel) && gdk_rectangle_intersect(&p, &P.sel, &dummy)) p.y = wa.y - P.desk.y + wa.height - 28 - ph;
+  P.panel = p;
+  P.saveB = GdkRectangle{p.x + pw - 24 - 150, p.y + ph - 24 - 40, 150, 40};
+  P.cancelB = GdkRectangle{P.saveB.x - 120, P.saveB.y, 110, 40};
+}
+
+static bool inRect(const GdkRectangle& r, double x, double y) { return x >= r.x && y >= r.y && x < r.x + r.width && y < r.y + r.height; }
+
+static gboolean pickerPress(GtkWidget* w, GdkEventButton* e, gpointer) {
+  AreaPicker& P = gPick;
+  if (e->button == 3) {
+    pickerClose(false);
+    return TRUE;
+  }
+  if (e->button != 1) return TRUE;
+  if (inRect(P.panel, e->x, e->y)) {
+    if (inRect(P.saveB, e->x, e->y) && boxOk(P.sel)) pickerClose(true);
+    else if (inRect(P.cancelB, e->x, e->y)) pickerClose(false);
+    return TRUE;
+  }
+  P.dragging = true;
+  P.ax = e->x;
+  P.ay = e->y;
+  P.sel = GdkRectangle{(int)e->x, (int)e->y, 0, 0};
+  gtk_widget_queue_draw(w);
+  return TRUE;
+}
+
+static gboolean pickerMotion(GtkWidget* w, GdkEventMotion* e, gpointer) {
+  AreaPicker& P = gPick;
+  if (P.dragging) {
+    int x0 = (int)std::max(0.0, std::min(P.ax, e->x));
+    int y0 = (int)std::max(0.0, std::min(P.ay, e->y));
+    int x1 = (int)std::min((double)P.desk.w, std::max(P.ax, e->x));
+    int y1 = (int)std::min((double)P.desk.h, std::max(P.ay, e->y));
+    P.sel = GdkRectangle{x0, y0, x1 - x0, y1 - y0};
+  } else {
+    P.hoverBtn = inRect(P.saveB, e->x, e->y) ? 1 : inRect(P.cancelB, e->x, e->y) ? 2 : 0;
+    P.hov = inRect(P.panel, e->x, e->y) ? GdkRectangle{0, 0, 0, 0} : windowAt(e->x, e->y);
+  }
+  gtk_widget_queue_draw(w);
+  return TRUE;
+}
+
+static gboolean pickerRelease(GtkWidget* w, GdkEventButton* e, gpointer) {
+  AreaPicker& P = gPick;
+  if (e->button != 1 || !P.dragging) return TRUE;
+  P.dragging = false;
+  if (std::abs(e->x - P.ax) < 6 && std::abs(e->y - P.ay) < 6) P.sel = windowAt(e->x, e->y);  // a click: that window
+  if (!boxOk(P.sel)) P.sel = GdkRectangle{0, 0, 0, 0};
+  pickerLayout();
+  gtk_widget_queue_draw(w);
+  return TRUE;
+}
+
+static gboolean pickerKey(GtkWidget*, GdkEventKey* e, gpointer) {
+  if (e->keyval == GDK_KEY_Escape) pickerClose(false);
+  else if ((e->keyval == GDK_KEY_Return || e->keyval == GDK_KEY_KP_Enter) && boxOk(gPick.sel)) pickerClose(true);
+  return TRUE;
+}
+
+static void pickArea(const tp::Area& start, std::function<void(tp::Area)> done) {
+  if (gPick.win) return;
+  AreaPicker& P = gPick;
+  P.done = done;
+  auto ms = monitors();
+  GdkMonitor* m0 = gdk_display_get_monitor(gdk_display_get_default(), 0);
+  P.sc = m0 ? std::max(1, gdk_monitor_get_scale_factor(m0)) : 1;
+  tp::Rect d = desktopRect(ms);
+  P.desk = {d.x / P.sc, d.y / P.sc, d.w / P.sc, d.h / P.sc};
+  P.sel = start.valid() ? GdkRectangle{start.l / P.sc - P.desk.x, start.t / P.sc - P.desk.y, start.w() / P.sc, start.h() / P.sc}
+                        : GdkRectangle{0, 0, 0, 0};
+  P.hov = GdkRectangle{0, 0, 0, 0};
+  P.dragging = false;
+  // a picture of the screen (X11); on Wayland there isn't one, so the layer is plain
+  P.shot = gdk_pixbuf_get_from_window(gdk_get_default_root_window(), P.desk.x, P.desk.y, P.desk.w, P.desk.h);
+  P.win = gtk_window_new(GTK_WINDOW_POPUP);
+  gtk_window_move(GTK_WINDOW(P.win), P.desk.x, P.desk.y);
+  gtk_window_resize(GTK_WINDOW(P.win), P.desk.w, P.desk.h);
+  gtk_widget_set_app_paintable(P.win, TRUE);
+  gtk_widget_add_events(P.win, GDK_BUTTON_PRESS_MASK | GDK_BUTTON_RELEASE_MASK | GDK_POINTER_MOTION_MASK | GDK_KEY_PRESS_MASK);
+  g_signal_connect(P.win, "draw", G_CALLBACK(pickerDraw), nullptr);
+  g_signal_connect(P.win, "button-press-event", G_CALLBACK(pickerPress), nullptr);
+  g_signal_connect(P.win, "motion-notify-event", G_CALLBACK(pickerMotion), nullptr);
+  g_signal_connect(P.win, "button-release-event", G_CALLBACK(pickerRelease), nullptr);
+  g_signal_connect(P.win, "key-press-event", G_CALLBACK(pickerKey), nullptr);
+  pickerLayout();
+  gtk_widget_show_all(P.win);
+  GdkWindow* gw = gtk_widget_get_window(P.win);
+  GdkCursor* cross = gdk_cursor_new_from_name(gdk_display_get_default(), "crosshair");
+  gdk_window_set_cursor(gw, cross);
+  gdk_seat_grab(gdk_display_get_default_seat(gdk_display_get_default()), gw, GDK_SEAT_CAPABILITY_ALL, TRUE, cross, nullptr, nullptr, nullptr);
+  if (cross) g_object_unref(cross);
+}
+
+// Main window: whole monitor or the custom area (picked now if there's none yet).
+static void setCustomArea(bool custom, bool pickNew) {
+  tp::Area a;
+  {
+    std::lock_guard<std::mutex> l(gSetMu);
+    a = gSet.area;
+  }
+  if (custom && (pickNew || !a.valid())) {
+    pickArea(a, [](tp::Area na) {
+      {
+        std::lock_guard<std::mutex> l(gSetMu);
+        gSet.area = na;
+        gSet.customArea = true;
+        gSet.save();
+      }
+      gAreaFull = false;
+      tp::Log::get().pc("Custom pen area " + std::to_string(na.w()) + " x " + std::to_string(na.h()));
+      applyMonitor();
+      refreshMonitorLine();
+    });
+    refreshMonitorLine();
+    return;
+  }
+  {
+    std::lock_guard<std::mutex> l(gSetMu);
+    gSet.customArea = custom;
+    gSet.save();
+  }
+  gAreaFull = false;
+  applyMonitor();
+  refreshMonitorLine();
+}
+
+// "Switch area" (tray menu or a tablet button): custom area <-> whole monitor.
+static void switchArea() {
+  if (customRect(true).w == 0) {
+    GNotification* n = g_notification_new(S(str::area_switch).c_str());
+    g_notification_set_body(n, S(str::area_switch_none).c_str());
+    g_application_send_notification(G_APPLICATION(gApp), "area", n);
+    g_object_unref(n);
+    return;
+  }
+  gAreaFull = !gAreaFull;
+  tp::Log::get().pc(gAreaFull ? "Switch area: whole monitor" : "Switch area: custom area");
+  applyMonitor();
+  refreshMonitorLine();
+}
+
+// ================================================================ update check
+// Reads the itch.io devlog and the VERSION file on GitHub (with curl or wget); never downloads anything else.
+enum { UPD_IDLE, UPD_CHECKING, UPD_LATEST, UPD_FOUND, UPD_FAILED };
+static std::atomic<int> gUpdState{UPD_IDLE};
+static std::mutex gUpdMu;
+static std::string gUpdate, gUpdNotified;
+static GtkWidget *gUpdBox, *gUpdLabel;
+static std::function<void()> gUpdAboutRefresh;
+
+static std::string fetch(const std::string& url) {
+  std::string ua = std::string("Slate/") + kVersion + " (Linux; update check)";
+  const char* curl[] = {"curl", "-fsSL", "--max-time", "12", "-A", ua.c_str(), url.c_str(), nullptr};
+  const char* wget[] = {"wget", "-qO-", "--timeout=12", "-U", ua.c_str(), url.c_str(), nullptr};
+  for (const char** argv : {curl, wget}) {
+    gchar* out = nullptr;
+    gint status = 0;
+    if (g_spawn_sync(nullptr, (gchar**)argv, nullptr, (GSpawnFlags)(G_SPAWN_SEARCH_PATH | G_SPAWN_STDERR_TO_DEV_NULL), nullptr, nullptr, &out,
+                     nullptr, &status, nullptr)) {
+      std::string r = out ? out : "";
+      g_free(out);
+      if (g_spawn_check_exit_status(status, nullptr)) return r;
+      return "";
+    }
+  }
+  return "";
+}
+
+static void updateBanner() {
+  std::string v;
+  {
+    std::lock_guard<std::mutex> l(gUpdMu);
+    v = gUpdate;
+  }
+  if (!gUpdBox) return;
+  if (v.empty()) {
+    gtk_widget_hide(gUpdBox);
+    return;
+  }
+  gtk_label_set_text(GTK_LABEL(gUpdLabel), tp::fmt(S(str::update_notify_title), {{"version", v}}).c_str());
+  gtk_widget_set_no_show_all(gUpdBox, FALSE);
+  gtk_widget_show_all(gUpdBox);
+  gtk_widget_set_no_show_all(gUpdBox, TRUE);
+}
+
+static void checkUpdates(bool manual) {
+  int exp = gUpdState;
+  if (exp == UPD_CHECKING) return;
+  gUpdState = UPD_CHECKING;
+  if (gUpdAboutRefresh) gUpdAboutRefresh();
+  std::thread([manual] {
+    std::string page = fetch(tp::kDevlogUrl), file = fetch(tp::kVersionUrl);
+    std::string v = tp::pickUpdate(kVersion, page, file);
+    bool failed = tp::highestSlateVersion(page).empty() && tp::versionFileValue(file).empty();
+    {
+      std::lock_guard<std::mutex> l(gUpdMu);
+      gUpdate = v;
+    }
+    gUpdState = !v.empty() ? UPD_FOUND : failed ? UPD_FAILED : UPD_LATEST;
+    tp::Log::get().pc(!v.empty() ? "Update check: Slate " + v + " is available" : failed ? "Update check: couldn't reach itch.io or GitHub" : "Update check: up to date");
+    g_idle_add(manual ? (GSourceFunc) + [](gpointer) -> gboolean {
+      updateBanner();
+      if (gUpdAboutRefresh) gUpdAboutRefresh();
+      return G_SOURCE_REMOVE;
+    } : (GSourceFunc) + [](gpointer) -> gboolean {
+      updateBanner();
+      if (gUpdAboutRefresh) gUpdAboutRefresh();
+      std::string v;
+      {
+        std::lock_guard<std::mutex> l(gUpdMu);
+        v = gUpdate;
+      }
+      if (!v.empty() && v != gUpdNotified) {
+        gUpdNotified = v;
+        GNotification* n = g_notification_new(tp::fmt(S(str::update_notify_title), {{"version", v}}).c_str());
+        g_notification_set_body(n, S(str::update_notify_body).c_str());
+        g_application_send_notification(G_APPLICATION(gApp), "update", n);
+        g_object_unref(n);
+      }
+      return G_SOURCE_REMOVE;
+    }, nullptr);
+  }).detach();
+}
+
+// The user guide: the PDF next to the app, or the copy on GitHub if it's missing.
+static void openHelp() {
+  std::string pdf = exeDir() + "/Slate-User-Guide.pdf";
+  if (g_file_test(pdf.c_str(), G_FILE_TEST_EXISTS)) {
+    gchar* uri = g_filename_to_uri(pdf.c_str(), nullptr, nullptr);
+    bool ok = uri && gtk_show_uri_on_window(gWin ? GTK_WINDOW(gWin) : nullptr, uri, GDK_CURRENT_TIME, nullptr);
+    g_free(uri);
+    if (ok) return;
+  }
+  gtk_show_uri_on_window(gWin ? GTK_WINDOW(gWin) : nullptr, "https://github.com/BIGDAMNHERO6/slate/blob/main/docs/Slate-User-Guide.pdf",
+                         GDK_CURRENT_TIME, nullptr);
+}
+
+static void openItch() { gtk_show_uri_on_window(gWin ? GTK_WINDOW(gWin) : nullptr, tp::kItchPage, GDK_CURRENT_TIME, nullptr); }
 
 // ================================================================ main window
 
@@ -263,31 +689,60 @@ static gboolean tick(gpointer) {
   return G_SOURCE_CONTINUE;
 }
 
+static bool gFilling = false;  // setting the list ourselves, not the user
+
+static void refreshMonitorLine() {
+  if (!gMonitorCombo) return;
+  auto ms = monitors();
+  int sel;
+  bool custom;
+  {
+    std::lock_guard<std::mutex> l(gSetMu);
+    sel = gSet.monitor < (int)ms.size() ? gSet.monitor : 0;
+    custom = gSet.customArea && gSet.area.valid();
+  }
+  gFilling = true;
+  gtk_combo_box_set_active(GTK_COMBO_BOX(gMonitorCombo), custom ? (int)ms.size() : sel);
+  gFilling = false;
+  tp::Rect c = customRect(false);
+  std::string line;
+  if (c.w > 0) line = tp::fmt(S(str::area_line), {{"w", std::to_string(c.w)}, {"h", std::to_string(c.h)}});
+  else if (custom && gAreaFull) line = S(str::area_switched);
+  line += (line.empty() ? "" : "\n") + S(str::linux_monitor_note);
+  gtk_label_set_text(GTK_LABEL(gMonitorLine), line.c_str());
+}
+
 static void fillMonitors() {
   auto ms = monitors();
+  gFilling = true;
   gtk_combo_box_text_remove_all(GTK_COMBO_BOX_TEXT(gMonitorCombo));
   for (size_t i = 0; i < ms.size(); i++) {
     std::string t = tp::fmt(S(ms[i].primary ? str::tray_menu_monitor_item_main : str::tray_menu_monitor_item),
                             {{"n", std::to_string(i + 1)}, {"w", std::to_string(ms[i].r.w)}, {"h", std::to_string(ms[i].r.h)}});
     gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(gMonitorCombo), t.c_str());
   }
-  int sel;
-  {
-    std::lock_guard<std::mutex> l(gSetMu);
-    sel = gSet.monitor < (int)ms.size() ? gSet.monitor : 0;
-  }
-  gtk_combo_box_set_active(GTK_COMBO_BOX(gMonitorCombo), sel);
+  gtk_combo_box_text_append_text(GTK_COMBO_BOX_TEXT(gMonitorCombo), S(str::area_custom).c_str());
+  gFilling = false;
+  if (gMonitorLine) refreshMonitorLine();
 }
 
 static void onMonitor(GtkComboBox* c, gpointer) {
+  if (gFilling) return;
   int i = gtk_combo_box_get_active(c);
   if (i < 0) return;
+  if (i >= (int)monitors().size()) {
+    setCustomArea(true, false);
+    return;
+  }
   {
     std::lock_guard<std::mutex> l(gSetMu);
     gSet.monitor = i;
+    gSet.customArea = false;
     gSet.save();
   }
+  gAreaFull = false;
   applyMonitor();
+  refreshMonitorLine();
 }
 
 static GtkWidget* switchRow(const std::string& label, bool on, GCallback cb) {
@@ -376,13 +831,19 @@ static void buildWindow() {
   gMonitorCombo = gtk_combo_box_text_new();
   fillMonitors();
   g_signal_connect(gMonitorCombo, "changed", G_CALLBACK(onMonitor), nullptr);
-  gtk_box_pack_start(GTK_BOX(box), gMonitorCombo, FALSE, FALSE, 0);
+  GtkWidget* mrow = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 10);
+  gtk_box_pack_start(GTK_BOX(mrow), gMonitorCombo, TRUE, TRUE, 0);
+  GtkWidget* choose = gtk_button_new_with_label(S(str::area_choose).c_str());
+  g_signal_connect(choose, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) { setCustomArea(true, true); }), nullptr);
+  gtk_box_pack_start(GTK_BOX(mrow), choose, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(box), mrow, FALSE, FALSE, 0);
   gMonitorLine = gtk_label_new(S(str::linux_monitor_note).c_str());
   gtk_label_set_xalign(GTK_LABEL(gMonitorLine), 0);
   gtk_label_set_line_wrap(GTK_LABEL(gMonitorLine), TRUE);
   gtk_label_set_max_width_chars(GTK_LABEL(gMonitorLine), 52);
   gtk_style_context_add_class(gtk_widget_get_style_context(gMonitorLine), "note");
   gtk_box_pack_start(GTK_BOX(box), gMonitorLine, FALSE, FALSE, 0);
+  refreshMonitorLine();
 
   bool wifi, usb;
   std::string lang;
@@ -470,8 +931,24 @@ static void buildWindow() {
   gtk_grid_attach(GTK_GRID(grid), b3, 2, 0, 1, 1);
   GtkWidget* b4 = gtk_button_new_with_label(S(str::web_btn).c_str());
   g_signal_connect(b4, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) { showWeb(); }), nullptr);
-  gtk_grid_attach(GTK_GRID(grid), b4, 0, 1, 3, 1);
+  gtk_grid_attach(GTK_GRID(grid), b4, 0, 1, 2, 1);
+  GtkWidget* b5 = gtk_button_new_with_label(S(str::win_btn_help).c_str());
+  g_signal_connect(b5, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) { openHelp(); }), nullptr);
+  gtk_grid_attach(GTK_GRID(grid), b5, 2, 1, 1, 1);
   gtk_box_pack_start(GTK_BOX(box), grid, FALSE, FALSE, 10);
+
+  gUpdBox = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+  gtk_style_context_add_class(gtk_widget_get_style_context(gUpdBox), "update");
+  gUpdLabel = gtk_label_new("");
+  gtk_label_set_xalign(GTK_LABEL(gUpdLabel), 0);
+  gtk_box_pack_start(GTK_BOX(gUpdBox), gUpdLabel, TRUE, TRUE, 0);
+  GtkWidget* dl = gtk_button_new_with_label(S(str::about_update_download).c_str());
+  gtk_style_context_add_class(gtk_widget_get_style_context(dl), "suggested-action");
+  g_signal_connect(dl, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) { openItch(); }), nullptr);
+  gtk_box_pack_end(GTK_BOX(gUpdBox), dl, FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(box), gUpdBox, FALSE, FALSE, 4);
+  gtk_widget_set_no_show_all(gUpdBox, TRUE);
+  g_idle_add(+[](gpointer) -> gboolean { updateBanner(); return G_SOURCE_REMOVE; }, nullptr);  // after a language change
 
   GtkWidget* beta = gtk_label_new(S(str::linux_beta_note).c_str());
   gtk_label_set_xalign(GTK_LABEL(beta), 0);
@@ -565,8 +1042,73 @@ static void showAbout() {
   gtk_label_set_max_width_chars(GTK_LABEL(desc), 60);
   gtk_label_set_xalign(GTK_LABEL(desc), 0);
   gtk_box_pack_start(GTK_BOX(box), desc, FALSE, FALSE, 4);
-  std::string body = S(str::about_license) + "\n" + S(str::about_update_check) + " — " + S(str::about_update_soon) + "\n\n" +
-                     S(str::about_credits) + "\n" + S(str::about_credit_fonts) + "\n" + S(str::about_credit_icons) + "\n" +
+  GtkWidget* lic = gtk_label_new(S(str::about_license).c_str());
+  gtk_label_set_xalign(GTK_LABEL(lic), 0);
+  gtk_style_context_add_class(gtk_widget_get_style_context(lic), "dim");
+  gtk_box_pack_start(GTK_BOX(box), lic, FALSE, FALSE, 0);
+  // update check
+  {
+    GtkWidget* row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    static GtkWidget *checkB, *status, *dl;
+    checkB = gtk_button_new_with_label(S(str::about_update_check).c_str());
+    status = gtk_label_new("");
+    gtk_label_set_xalign(GTK_LABEL(status), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(status), TRUE);
+    dl = gtk_button_new_with_label(S(str::about_update_download).c_str());
+    gtk_style_context_add_class(gtk_widget_get_style_context(dl), "suggested-action");
+    g_signal_connect(checkB, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) { checkUpdates(true); }), nullptr);
+    g_signal_connect(dl, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) { openItch(); }), nullptr);
+    gtk_box_pack_start(GTK_BOX(row), checkB, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row), status, TRUE, TRUE, 0);
+    gtk_box_pack_end(GTK_BOX(row), dl, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(box), row, FALSE, FALSE, 6);
+    gUpdAboutRefresh = [] {
+      int st = gUpdState;
+      std::string v;
+      {
+        std::lock_guard<std::mutex> l(gUpdMu);
+        v = gUpdate;
+      }
+      gtk_button_set_label(GTK_BUTTON(checkB), S(st == UPD_CHECKING ? str::about_update_checking : str::about_update_check).c_str());
+      std::string t = st == UPD_FOUND ? tp::fmt(S(str::about_update_available), {{"version", v}})
+                      : st == UPD_LATEST ? S(str::about_update_latest)
+                      : st == UPD_FAILED ? S(str::about_update_failed) : "";
+      gtk_label_set_text(GTK_LABEL(status), t.c_str());
+      gtk_widget_set_visible(dl, st == UPD_FOUND);
+    };
+    g_signal_connect(d, "show", G_CALLBACK(+[](GtkWidget*, gpointer) { if (gUpdAboutRefresh) gUpdAboutRefresh(); }), nullptr);
+    bool on;
+    {
+      std::lock_guard<std::mutex> l(gSetMu);
+      on = gSet.updateCheck;
+    }
+    gtk_box_pack_start(GTK_BOX(box), switchRow(S(str::about_update_startup), on, G_CALLBACK(+[](GObject* o, GParamSpec*, gpointer) {
+                                                 std::lock_guard<std::mutex> l(gSetMu);
+                                                 gSet.updateCheck = gtk_switch_get_active(GTK_SWITCH(o));
+                                                 gSet.save();
+                                               })),
+                       FALSE, FALSE, 0);
+    GtkWidget* where = gtk_label_new(S(str::about_update_where).c_str());
+    gtk_label_set_xalign(GTK_LABEL(where), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(where), TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(where), "note");
+    gtk_box_pack_start(GTK_BOX(box), where, FALSE, FALSE, 0);
+    g_signal_connect(d, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer) { gUpdAboutRefresh = nullptr; }), nullptr);
+  }
+  // Support Slate
+  {
+    GtkWidget* row = gtk_box_new(GTK_ORIENTATION_HORIZONTAL, 12);
+    GtkWidget* sb = gtk_button_new_with_label(S(str::about_support).c_str());
+    g_signal_connect(sb, "clicked", G_CALLBACK(+[](GtkButton*, gpointer) { openItch(); }), nullptr);
+    GtkWidget* note = gtk_label_new(S(str::about_support_note).c_str());
+    gtk_label_set_xalign(GTK_LABEL(note), 0);
+    gtk_label_set_line_wrap(GTK_LABEL(note), TRUE);
+    gtk_style_context_add_class(gtk_widget_get_style_context(note), "dim");
+    gtk_box_pack_start(GTK_BOX(row), sb, FALSE, FALSE, 0);
+    gtk_box_pack_start(GTK_BOX(row), note, TRUE, TRUE, 0);
+    gtk_box_pack_start(GTK_BOX(box), row, FALSE, FALSE, 8);
+  }
+  std::string body = S(str::about_credits) + "\n" + S(str::about_credit_fonts) + "\n" + S(str::about_credit_icons) + "\n" +
                      S(str::about_credit_adb) + "\n\nLicenses: " + exeDir() + "/licenses";
   GtkWidget* b = gtk_label_new(body.c_str());
   gtk_label_set_xalign(GTK_LABEL(b), 0);
@@ -675,7 +1217,8 @@ struct LinuxPlatform : tp::Platform {
       std::lock_guard<std::mutex> l(gProfMu);
       s = gProfiles.list[0].slots[index];
     }
-    if (s.vk) gIn.key(s.mods, s.vk);
+    if (s.vk == tp::kVkSwitchArea) g_idle_add(+[](gpointer) -> gboolean { switchArea(); return G_SOURCE_REMOVE; }, nullptr);
+    else if (s.vk) gIn.key(s.mods, s.vk);
   }
   void onStateChanged() override { g_idle_add(refreshIdle, nullptr); }
   void onPairingRequest(const std::string& d, const std::string& c) override {
@@ -741,12 +1284,16 @@ static const char* kCssDark =
     "textview text { background: #0E0E10; color: #E6E6EA; }"
     ".url { font-size: 22px; font-weight: 600; padding: 14px; border: 1px solid #2A2A31; border-radius: 8px; background: #17171B; }"
     ".warn { color: #E9B4AA; font-weight: 500; }"
+    ".update { padding: 10px 12px; border-radius: 8px; border: 1px solid #2A4A70; background: #1B2A3D; }"
+    "button.suggested-action { background: #4C9BFF; color: #0B0B0D; border-color: #4C9BFF; }"
+    "button.suggested-action label { color: #0B0B0D; }"
     ".dialog-action-area { padding: 0 16px 16px 16px; }";
 static const char* kLight[][2] = {{"#121215", "#F5F5F7"}, {"#E6E6EA", "#18181B"}, {"#2A2A31", "#D6D6DC"}, {"#17171B", "#FFFFFF"},
                                   {"#16221C", "#E4F4EB"}, {"#234032", "#B9DEC9"}, {"#221D14", "#FBF2E0"}, {"#40331F", "#E9D3A8"},
                                   {"#241716", "#FBE7E3"}, {"#4A2522", "#E8B4AA"}, {"#B5C9BE", "#2F6B4C"}, {"#A3A3AC", "#55555F"},
                                   {"#9A9AA3", "#62626C"}, {"#8A8A93", "#6A6A74"}, {"#1F1F24", "#E3E3E8"}, {"#1A1A1F", "#FFFFFF"},
-                                  {"#34343C", "#C2C2CA"}, {"#24242A", "#EDEDF1"}, {"#4C9BFF", "#1F6FE0"}, {"#0E0E10", "#FFFFFF"}, {"#E9B4AA", "#9A3A2A"}};
+                                  {"#34343C", "#C2C2CA"}, {"#24242A", "#EDEDF1"}, {"#4C9BFF", "#1F6FE0"}, {"#0E0E10", "#FFFFFF"}, {"#E9B4AA", "#9A3A2A"},
+                                  {"#2A4A70", "#A9C8F0"}, {"#1B2A3D", "#DCE9FB"}, {"#0B0B0D", "#FFFFFF"}};
 static GtkCssProvider* gCss;
 
 // "system" follows the desktop: GNOME/Cinnamon colour scheme, else the GTK theme's name.
@@ -838,6 +1385,10 @@ static void activate(GtkApplication* app, gpointer data) {
     GtkWidget* open = gtk_menu_item_new_with_label(S(str::tray_menu_open).c_str());
     GtkWidget* web = gtk_menu_item_new_with_label(S(str::web_btn).c_str());
     g_signal_connect(web, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) { showWeb(); }), nullptr);
+    GtkWidget* help = gtk_menu_item_new_with_label(S(str::win_btn_help).c_str());
+    g_signal_connect(help, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) { openHelp(); }), nullptr);
+    GtkWidget* swa = gtk_menu_item_new_with_label(S(str::area_switch).c_str());
+    g_signal_connect(swa, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) { switchArea(); }), nullptr);
     GtkWidget* quit = gtk_menu_item_new_with_label(S(str::tray_menu_quit).c_str());
     g_signal_connect(open, "activate", G_CALLBACK(+[](GtkMenuItem*, gpointer) {
                        gtk_widget_show_all(gWin);
@@ -853,7 +1404,9 @@ static void activate(GtkApplication* app, gpointer data) {
                      }),
                      nullptr);
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), open);
+    gtk_menu_shell_append(GTK_MENU_SHELL(menu), swa);
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), web);
+    gtk_menu_shell_append(GTK_MENU_SHELL(menu), help);
     gtk_menu_shell_append(GTK_MENU_SHELL(menu), quit);
     gtk_widget_show_all(menu);
     app_indicator_set_menu(gIndicator, GTK_MENU(menu));
@@ -867,6 +1420,14 @@ static void activate(GtkApplication* app, gpointer data) {
   };
 
   buildWindow();
+  {
+    bool check;
+    {
+      std::lock_guard<std::mutex> l(gSetMu);
+      check = gSet.updateCheck;
+    }
+    if (check) checkUpdates(false);
+  }
   g_signal_connect(gWin, "destroy", G_CALLBACK(+[](GtkWidget* w, gpointer) {
                      if (w == gWin && !gIndicator) g_application_quit(G_APPLICATION(gApp));
                    }),

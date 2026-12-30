@@ -12,8 +12,8 @@ CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
 107 RCDATA "../../fonts/NotoSansKR-Regular.ttf"
 108 RCDATA "../../fonts/NotoSansKR-Medium.ttf"
 VS_VERSION_INFO VERSIONINFO
-FILEVERSION 1,1,0,0
-PRODUCTVERSION 1,1,0,0
+FILEVERSION 1,2,0,0
+PRODUCTVERSION 1,2,0,0
 BEGIN
   BLOCK "StringFileInfo"
   BEGIN
@@ -21,10 +21,10 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Sam"
       VALUE "FileDescription", "Slate"
-      VALUE "FileVersion", "1.1.0"
+      VALUE "FileVersion", "1.2.0"
       VALUE "LegalCopyright", "GPL-3.0 - made by Sam"
       VALUE "ProductName", "Slate"
-      VALUE "ProductVersion", "1.1.0"
+      VALUE "ProductVersion", "1.2.0"
     END
   END
   BLOCK "VarFileInfo"

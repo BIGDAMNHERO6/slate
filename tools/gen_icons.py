@@ -28,6 +28,8 @@ ICONS = {
     "lasso": "lasso", "move": "arrows-move", "transform": "transform", "save": "device-floppy",
     "sizeup": "circle-plus", "sizedown": "circle-minus", "swap": "arrows-exchange",
     "play": "player-play", "star": "star",
+    # pen area switch (a tablet button action) and the update banner
+    "area": "aspect-ratio", "download": "download",
 }
 # Order of the shortcut picker grid (ids must match icon.* string ids)
 GRID = ["undo", "redo", "brush", "pencil", "eraser", "eyedropper", "bucket", "hand", "zoomin",

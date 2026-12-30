@@ -43,16 +43,30 @@ int systemLocaleIndex() {
 
 // ---------------------------------------------------------------- settings
 
-static std::wstring iniPath() {
+std::wstring dataDir() {
+  static std::wstring dir;
+  if (!dir.empty()) return dir;
+  // A portable copy (made by the installer) has portable.txt next to Slate.exe and keeps everything in .\\Data.
+  wchar_t exe[MAX_PATH];
+  GetModuleFileNameW(nullptr, exe, MAX_PATH);
+  std::wstring exeDir = exe;
+  exeDir = exeDir.substr(0, exeDir.find_last_of(L'\\'));
+  if (GetFileAttributesW((exeDir + L"\\portable.txt").c_str()) != INVALID_FILE_ATTRIBUTES) {
+    dir = exeDir + L"\\Data";
+    CreateDirectoryW(dir.c_str(), nullptr);
+    return dir;
+  }
   wchar_t path[MAX_PATH];
   SHGetFolderPathW(nullptr, CSIDL_APPDATA, nullptr, 0, path);
-  std::wstring dir = std::wstring(path) + L"\\Slate";
+  dir = std::wstring(path) + L"\\Slate";
   // The app used to be called Tablet Project: keep its settings.
   if (GetFileAttributesW(dir.c_str()) == INVALID_FILE_ATTRIBUTES)
     MoveFileW((std::wstring(path) + L"\\TabletProject").c_str(), dir.c_str());
   CreateDirectoryW(dir.c_str(), nullptr);
-  return dir + L"\\settings.ini";
+  return dir;
 }
+
+static std::wstring iniPath() { return dataDir() + L"\\settings.ini"; }
 
 static std::wstring iniGet(const wchar_t* sec, const wchar_t* key, const wchar_t* def) {
   wchar_t buf[2048];
@@ -68,6 +82,9 @@ void Settings::load() {
   firstCloseShown = iniGet(L"General", L"FirstCloseShown", L"0") == L"1";
   appearance = U8(iniGet(L"General", L"Appearance", L"system"));
   initialized = iniGet(L"General", L"Initialized", L"0") == L"1";
+  customArea = iniGet(L"General", L"CustomArea", L"0") == L"1";
+  swscanf(iniGet(L"General", L"Area", L"0 0 0 0").c_str(), L"%d %d %d %d", &area.l, &area.t, &area.r, &area.b);
+  updateCheck = iniGet(L"General", L"UpdateCheck", L"1") == L"1";
   paired.clear();
   wchar_t keys[16384];
   DWORD n = GetPrivateProfileStringW(L"Paired", nullptr, L"", keys, 16384, iniPath().c_str());
@@ -93,6 +110,11 @@ void Settings::save() {
   WritePrivateProfileStringW(L"General", L"FirstCloseShown", firstCloseShown ? L"1" : L"0", p.c_str());
   WritePrivateProfileStringW(L"General", L"Appearance", W(appearance).c_str(), p.c_str());
   WritePrivateProfileStringW(L"General", L"Initialized", L"1", p.c_str());
+  WritePrivateProfileStringW(L"General", L"CustomArea", customArea ? L"1" : L"0", p.c_str());
+  wchar_t ab[80];
+  swprintf(ab, 80, L"%d %d %d %d", area.l, area.t, area.r, area.b);
+  WritePrivateProfileStringW(L"General", L"Area", ab, p.c_str());
+  WritePrivateProfileStringW(L"General", L"UpdateCheck", updateCheck ? L"1" : L"0", p.c_str());
   WritePrivateProfileStringW(L"Paired", nullptr, nullptr, p.c_str());
   for (auto& t : paired)
     WritePrivateProfileStringW(L"Paired", W(t.id).c_str(), W(t.name + "\t" + t.token + "\t" + t.date).c_str(), p.c_str());

@@ -84,6 +84,20 @@ public final class MainActivity extends Activity implements Net.Listener, PadVie
             Core.reopenSettings = false;
             openSettings();
         }
+        if (!BuildFlags.FDROID && Core.prefs.updateCheck && Update.state == Update.IDLE) checkUpdates();
+    }
+
+    /** Looks for a newer version (itch.io and GitHub); shows it on the connect screen and in About. */
+    void checkUpdates() {
+        String ver = "0";
+        try { ver = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (Exception e) { /* */ }
+        Update.check(ver, new Runnable() {
+            public void run() {
+                if (isDestroyed()) return;
+                if (connect != null) connect.showUpdate();
+                if (settings != null) settings.updateChanged();
+            }
+        });
     }
 
     /** Android's dark theme was switched: follow it if Appearance is "System". */

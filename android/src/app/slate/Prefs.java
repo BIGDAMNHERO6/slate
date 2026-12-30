@@ -41,6 +41,7 @@ final class Prefs {
     String mode;          // auto | pen | touch
     String penButton;     // right | eraser | off
     boolean gestures, rings;
+    boolean updateCheck;  // check itch.io and GitHub for a new version when the app opens
     int brightness;       // 5..100
     String edge;          // top | left | right
     String language;      // "" = system, else locale tag
@@ -79,6 +80,7 @@ final class Prefs {
         bgPromptShown = sp.getBoolean("bgPrompt", false);
         idleMinutes = sp.getInt("idleMinutes", 10);
         rotate180 = sp.getBoolean("rotate180", false);
+        updateCheck = sp.getBoolean("updateCheck", true);
         try {
             JSONObject o = new JSONObject(sp.getString("ipNames", "{}"));
             java.util.Iterator<String> it = o.keys();
@@ -119,7 +121,8 @@ final class Prefs {
                 .putBoolean("rings", rings).putInt("brightness", brightness).putString("edge", edge)
                 .putString("language", language).putString("appearance", appearance).putString("lastPc", lastPc)
                 .putBoolean("toastTouch", toastTouchShown).putBoolean("toastPen", toastPenShown)
-                .putBoolean("bgPrompt", bgPromptShown).putInt("idleMinutes", idleMinutes).putBoolean("rotate180", rotate180);
+                .putBoolean("bgPrompt", bgPromptShown).putInt("idleMinutes", idleMinutes).putBoolean("rotate180", rotate180)
+                .putBoolean("updateCheck", updateCheck);
         try {
             JSONArray a = new JSONArray();
             for (Slot s : slots) a.put(s.toJson());

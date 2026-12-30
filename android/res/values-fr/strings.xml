@@ -344,4 +344,30 @@
     <string name="webpad_hint" formatted="false">Dessinez avec l\'Apple Pencil. Utilisez deux doigts pour vous déplacer et zoomer.</string>
     <string name="webpad_disconnect" formatted="false">Déconnecter</string>
     <string name="conn_wifi_pc_mac" formatted="false">Mac · {ip}</string>
+    <string name="area_whole" formatted="false">Écran entier</string>
+    <string name="area_custom" formatted="false">Zone personnalisée</string>
+    <string name="area_choose" formatted="false">Choisir la zone</string>
+    <string name="area_line" formatted="false">Zone personnalisée · {w} × {h}</string>
+    <string name="area_switched" formatted="false">Écran entier pour l\'instant · changé avec un bouton de la tablette</string>
+    <string name="area_pick_title" formatted="false">Choisissez la zone du stylet</string>
+    <string name="area_pick_body" formatted="false">Faites glisser sur la partie de l\'écran que le stylet doit utiliser, comme votre toile, ou cliquez sur une fenêtre pour l\'utiliser en entier. La tablette prend la même forme.</string>
+    <string name="area_pick_keys" formatted="false">Entrée pour enregistrer · Échap pour annuler</string>
+    <string name="area_pick_save" formatted="false">Utiliser cette zone</string>
+    <string name="area_switch" formatted="false">Changer de zone</string>
+    <string name="area_switch_toggle" formatted="false">Changer la zone du stylet au lieu d\'appuyer sur des touches</string>
+    <string name="area_switch_help" formatted="false">Chaque appui bascule entre la zone personnalisée et l\'écran entier.</string>
+    <string name="area_switch_none" formatted="false">Choisissez d\'abord une zone personnalisée dans la fenêtre principale.</string>
+    <string name="surf_area" formatted="false">Zone personnalisée · {ratio}</string>
+    <string name="pset_tab_area" formatted="false">Zone du stylet</string>
+    <string name="pset_area_main" formatted="false">Comme la fenêtre principale</string>
+    <string name="pset_area_global" formatted="false">C\'est le même réglage que dans la fenêtre principale. Chaque application peut aussi avoir sa propre zone.</string>
+    <string name="pset_area_app" formatted="false">Slate utilise cette zone chaque fois que {app} est au premier plan.</string>
+    <string name="pset_area_tip" formatted="false">Astuce : attribuez Changer de zone à un bouton de la tablette pour basculer entre la zone personnalisée et l\'écran entier pendant que vous dessinez.</string>
+    <string name="about_update_startup" formatted="false">Rechercher des mises à jour au démarrage de Slate</string>
+    <string name="about_update_where" formatted="false">Slate consulte sa page itch.io et GitHub. Rien sur vous n\'est envoyé.</string>
+    <string name="update_notify_title" formatted="false">Slate {version} est disponible</string>
+    <string name="update_notify_body" formatted="false">Téléchargez-le depuis la page itch.io.</string>
+    <string name="about_support" formatted="false">Soutenir Slate</string>
+    <string name="about_support_note" formatted="false">Slate est gratuit. S\'il vous aide, vous pouvez participer sur itch.io.</string>
+    <string name="win_btn_help" formatted="false">Aide</string>
 </resources>
